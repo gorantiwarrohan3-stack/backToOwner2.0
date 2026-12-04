@@ -1,0 +1,856 @@
+<!doctype html>
+<title>BackToOwner Hi-Fi Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crimson:#AC2B37;
+  --crimson-ink:#7e1f28;
+  --ink:#1E2227;
+  --paper:#F7F5F1;
+  --slate:#5E6670;
+  --night:#16181C;
+  --teal:#146C5E;
+  --amber:#F2A93B;
+  --safezone:#3550A0;
+  --ai-violet:#6A4BC4;
+  --card:#FFFFFF;
+
+  --bg:var(--paper);
+  --surface:var(--card);
+  --text:var(--ink);
+  --text-muted:var(--slate);
+  --border:#E4E0D8;
+  --shell-bg:#EFEBE3;
+  --accent:var(--crimson);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111317;
+    --surface:#1b1e23;
+    --text:#F2F0EC;
+    --text-muted:#9aa1ab;
+    --border:#2a2e35;
+    --shell-bg:#0c0d10;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111317;
+  --surface:#1b1e23;
+  --text:#F2F0EC;
+  --text-muted:#9aa1ab;
+  --border:#2a2e35;
+  --shell-bg:#0c0d10;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:28px;
+  padding:32px 16px 56px;
+}
+
+.page-head{max-width:760px;text-align:center;display:flex;flex-direction:column;gap:6px;}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--crimson);}
+.page-head h1{font-size:28px;font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.01em;}
+.page-head p{margin:0;color:var(--text-muted);font-size:14.5px;line-height:1.55;}
+
+.controls{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px;
+}
+.btn{
+  font-family:inherit;font-size:13.5px;font-weight:600;border-radius:10px;
+  padding:10px 16px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover{transform:translateY(-1px);}
+.btn:focus-visible{outline:2px solid var(--crimson);outline-offset:2px;}
+.btn-task1{background:var(--teal);border-color:var(--teal);color:#fff;}
+.btn-task2{background:var(--crimson);border-color:var(--crimson);color:#fff;}
+.btn-ghost{background:transparent;}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--text-muted);}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;justify-content:center;}
+
+.phone{
+  width:340px;height:700px;border-radius:40px;background:var(--night);
+  padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.2);
+  position:relative;flex-shrink:0;
+}
+.phone-screen{
+  width:100%;height:100%;border-radius:30px;overflow:hidden;position:relative;
+  background:var(--appbg,#F7F5F1);color:var(--appink,#1E2227);
+  font-size:14px;
+}
+.notch{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  width:90px;height:22px;background:var(--night);border-radius:12px;z-index:50;
+}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--appbg,#F7F5F1);}
+.screen.active{display:flex;}
+.screen-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.screen-scroll::-webkit-scrollbar{width:4px;}
+.screen-scroll::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:4px;}
+
+.statusbar{display:flex;justify-content:space-between;padding:10px 20px 2px;font-size:12px;font-weight:600;color:var(--appink,#1E2227);}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 16px 14px;}
+.topbar h2{font-size:17px;font-weight:700;margin:0;flex:1;letter-spacing:-.01em;}
+.iconbtn{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--appborder,#E4E0D8);
+  background:var(--appsurface,#fff);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:14px;flex-shrink:0;color:inherit;
+}
+.step-dim{font-size:12px;color:var(--appmuted,#5E6670);font-weight:600;}
+
+.steps{display:flex;gap:5px;padding:0 16px 14px;}
+.steps i{flex:1;height:4px;border-radius:3px;background:var(--appborder,#E4E0D8);}
+.steps i.done{background:var(--crimson);}
+
+.content{padding:0 16px 20px;display:flex;flex-direction:column;gap:14px;}
+
+.card{
+  background:var(--appsurface,#fff);border:1px solid var(--appborder,#E4E0D8);
+  border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+
+.search{display:flex;align-items:center;gap:8px;background:var(--appsurface,#fff);border:1px solid var(--appborder,#E4E0D8);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--appmuted,#5E6670);}
+
+.match-banner{
+  border:1.5px dashed var(--teal);border-radius:12px;padding:10px 12px;font-size:12.5px;
+  background:rgba(20,108,94,.07);display:flex;flex-direction:column;gap:2px;
+}
+.match-banner b{font-size:13px;}
+.match-banner a{color:var(--teal);font-weight:700;text-decoration:none;}
+
+.pillrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;}
+.pillrow::-webkit-scrollbar{display:none;}
+.pill{
+  flex-shrink:0;padding:7px 13px;border-radius:999px;border:1px solid var(--appborder,#E4E0D8);
+  font-size:12.5px;font-weight:600;background:var(--appsurface,#fff);color:var(--appmuted,#5E6670);cursor:pointer;
+}
+.pill.active{background:var(--ink,#1E2227);border-color:var(--ink,#1E2227);color:#fff;}
+.pill.cat{background:transparent;}
+
+.itemrow{display:flex;gap:12px;align-items:center;cursor:pointer;}
+.thumb{
+  width:52px;height:52px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#dcd7cc,#c7c1b3);
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:#8b8575;
+}
+.itemmeta{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;}
+.itemtitle{font-size:13.5px;font-weight:600;}
+.itemsub{font-size:11.5px;color:var(--appmuted,#5E6670);}
+.tag{
+  font-size:9.5px;font-weight:800;letter-spacing:.05em;padding:3px 7px;border-radius:5px;
+  width:fit-content;text-transform:uppercase;
+}
+.tag.found{background:rgba(20,108,94,.14);color:var(--teal);}
+.tag.lost{background:rgba(242,169,59,.22);color:#8a5e10;}
+
+.tabbar{
+  display:flex;border-top:1px solid var(--appborder,#E4E0D8);background:var(--appsurface,#fff);
+  padding:9px 6px 14px;
+}
+.tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:var(--appmuted,#5E6670);font-weight:600;cursor:pointer;}
+.tabbar .tab.active{color:var(--ink,#1E2227);}
+.tabbar .tab span{font-size:17px;}
+
+.fab{
+  position:absolute;right:16px;bottom:88px;background:var(--crimson);color:#fff;border:none;
+  border-radius:999px;padding:13px 18px;font-weight:700;font-size:13px;display:flex;gap:6px;align-items:center;
+  box-shadow:0 8px 18px -6px rgba(172,43,55,.55);cursor:pointer;
+}
+
+.btn-full{
+  width:100%;padding:14px;border-radius:12px;border:none;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit;
+}
+.btn-primary{background:var(--crimson);color:#fff;}
+.btn-outline{background:transparent;border:1.5px solid var(--appborder,#E4E0D8);color:var(--appink,#1E2227);}
+.btn-safezone{background:var(--safezone);color:#fff;}
+.btn-stack{display:flex;flex-direction:column;gap:8px;padding:0 16px 22px;}
+.btn-row{display:flex;gap:8px;}
+
+.choice-card{
+  display:flex;gap:14px;align-items:flex-start;padding:16px;border:1.5px solid var(--appborder,#E4E0D8);
+  border-radius:14px;cursor:pointer;background:var(--appsurface,#fff);
+}
+.choice-emoji{font-size:22px;}
+.choice-title{font-weight:700;font-size:14.5px;}
+.choice-sub{font-size:12px;color:var(--appmuted,#5E6670);margin-top:2px;}
+
+.photowell{
+  aspect-ratio:1/1;border-radius:14px;background:repeating-linear-gradient(135deg,#dcd7cc,#dcd7cc 10px,#d2ccbe 10px,#d2ccbe 20px);
+  position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.photowell .cap{position:absolute;bottom:8px;left:8px;font-size:10.5px;background:rgba(0,0,0,.55);color:#fff;padding:3px 8px;border-radius:6px;}
+.photowell .frame{width:70%;height:70%;border:2px dashed rgba(0,0,0,.25);border-radius:10px;}
+.shutter-row{display:flex;justify-content:center;align-items:center;gap:26px;padding:16px 0 4px;}
+.shutter{width:58px;height:58px;border-radius:50%;background:#fff;border:4px solid var(--ink,#1E2227);cursor:pointer;}
+.sidebtn{width:40px;height:40px;border-radius:10px;border:1px solid var(--appborder,#E4E0D8);background:var(--appsurface,#fff);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+
+.chipgroup{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none;
+  border:1.5px solid transparent;
+}
+.chip-ai{background:#fff;border:1.5px dashed var(--ai-violet);color:var(--ai-violet);}
+.chip-ai.off{opacity:.4;text-decoration:line-through;border-style:solid;border-color:var(--appborder,#E4E0D8);color:var(--appmuted,#5E6670);}
+.chip-reason{background:var(--appsurface,#fff);border-color:var(--appborder,#E4E0D8);color:var(--appink,#1E2227);}
+.chip-reason.on{background:var(--ink,#1E2227);border-color:var(--ink,#1E2227);color:#fff;}
+.hint{font-size:11.5px;color:var(--appmuted,#5E6670);}
+
+label.field-label{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--appmuted,#5E6670);}
+.textbox{
+  border:1px solid var(--appborder,#E4E0D8);border-radius:10px;padding:11px 12px;font-size:13.5px;
+  font-family:inherit;background:var(--appsurface,#fff);color:var(--appink,#1E2227);width:100%;
+}
+
+.radiorow{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1.5px solid var(--appborder,#E4E0D8);border-radius:12px;cursor:pointer;}
+.radiorow.selected{border-color:var(--crimson);background:rgba(172,43,55,.05);}
+.radio-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--appborder,#E4E0D8);flex-shrink:0;margin-top:1px;position:relative;}
+.radiorow.selected .radio-dot{border-color:var(--crimson);}
+.radiorow.selected .radio-dot::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--crimson);}
+.radiotitle{font-size:13.5px;font-weight:600;}
+.radiosub{font-size:11.5px;color:var(--appmuted,#5E6670);margin-top:2px;}
+.shield-sm{color:var(--safezone);}
+
+.minimap{
+  height:108px;border-radius:12px;background:var(--appsurface,#fff);border:1px solid var(--appborder,#E4E0D8);
+  position:relative;overflow:hidden;background-image:
+    linear-gradient(var(--appborder,#E4E0D8) 1px, transparent 1px),
+    linear-gradient(90deg, var(--appborder,#E4E0D8) 1px, transparent 1px);
+  background-size:18px 18px;background-color:var(--appsurface,#fff);
+}
+.pin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:var(--appink,#1E2227);}
+.pin .mark{width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;}
+.pin.lib .mark{background:var(--teal);}
+.pin.ctr .mark{background:var(--appmuted,#5E6670);}
+.pin.sz .mark{background:var(--safezone);}
+
+.okbox{display:flex;align-items:center;gap:9px;font-size:11.5px;background:rgba(53,80,160,.08);color:var(--safezone);padding:9px 12px;border-radius:10px;font-weight:600;}
+
+.strength-wrap{display:flex;justify-content:space-between;align-items:center;}
+.strength-bars{display:flex;gap:3px;}
+.strength-bars i{width:14px;height:8px;border-radius:2px;background:var(--appborder,#E4E0D8);}
+.strength-bars i.on{background:var(--teal);}
+.strength-label{font-size:12px;font-weight:800;color:var(--teal);background:rgba(20,108,94,.12);padding:4px 10px;border-radius:999px;}
+
+.clue{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--appborder,#E4E0D8);}
+.clue:first-child{border-top:none;}
+.clue-mark{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;margin-top:1px;}
+.clue-mark.ok{background:rgba(20,108,94,.14);color:var(--teal);}
+.clue-mark.unsure{background:rgba(242,169,59,.2);color:#8a5e10;border:1.5px dashed #8a5e10;}
+.clue-text b{font-size:13px;}
+.clue-text div{font-size:12px;color:var(--appmuted,#5E6670);margin-top:1px;}
+.ai-src{font-size:10px;color:var(--ai-violet);font-weight:700;}
+
+.warnbox{
+  border:1.5px dashed var(--amber);background:rgba(242,169,59,.1);border-radius:12px;padding:11px 12px;
+  font-size:12px;color:#7a5410;line-height:1.5;
+}
+
+.compare-row{display:flex;gap:10px;}
+.compare-col{flex:1;display:flex;flex-direction:column;gap:6px;}
+.compare-col .cap{font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--appmuted,#5E6670);text-transform:uppercase;}
+.compare-col .txt{font-size:11.5px;color:var(--appink,#1E2227);line-height:1.4;}
+
+.chatbubble{max-width:78%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.4;}
+.chatbubble.them{background:var(--appsurface,#fff);border:1px solid var(--appborder,#E4E0D8);align-self:flex-start;border-bottom-left-radius:4px;}
+.chatbubble.me{background:var(--crimson);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.chatlog{display:flex;flex-direction:column;gap:9px;padding:14px 16px;flex:1;}
+.chatinput{display:flex;gap:8px;padding:10px 14px 16px;border-top:1px solid var(--appborder,#E4E0D8);}
+.lockbar{display:flex;align-items:center;gap:7px;font-size:11px;background:rgba(242,169,59,.14);color:#8a5e10;padding:8px 12px;border-radius:10px;margin:0 16px;font-weight:600;}
+
+.timechip-row{display:flex;gap:8px;flex-wrap:wrap;}
+.timechip{padding:8px 14px;border-radius:10px;border:1.5px solid var(--appborder,#E4E0D8);font-size:12.5px;font-weight:600;cursor:pointer;}
+.timechip.on{background:var(--ink,#1E2227);border-color:var(--ink,#1E2227);color:#fff;}
+
+.code-display{
+  text-align:center;padding:20px;border:1.5px dashed var(--appmuted,#5E6670);border-radius:14px;
+}
+.code-display .code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:.3em;margin-left:.3em;}
+
+.center-flow{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 24px;text-align:center;}
+.emoji-big{font-size:46px;}
+.rating-row{display:flex;gap:8px;justify-content:center;}
+
+.notif-wrap{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#3a3f47,#1b1d21);color:#fff;padding:40px 18px 30px;}
+.lock-clock{text-align:center;font-size:52px;font-weight:300;}
+.lock-date{text-align:center;font-size:13px;opacity:.8;margin-top:-6px;}
+.notif-card{background:rgba(255,255,255,.14);backdrop-filter:blur(6px);border-radius:16px;padding:14px;cursor:pointer;}
+.notif-card .src{font-size:11px;opacity:.75;display:flex;justify-content:space-between;margin-bottom:5px;}
+.notif-card b{font-size:13.5px;display:block;}
+.notif-card .body{font-size:12.5px;opacity:.9;margin-top:3px;line-height:1.4;}
+.tap-hint{text-align:center;font-size:12px;opacity:.6;}
+
+.helpcard{display:flex;flex-direction:column;gap:8px;}
+.helpcard b{font-size:13.5px;}
+.helpcard ol,.helpcard ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--appmuted,#5E6670);line-height:1.6;}
+.stub{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--appmuted,#5E6670);font-size:13px;text-align:center;padding:30px;}
+
+a.editlink{color:var(--crimson);font-weight:700;font-size:12px;text-decoration:none;}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;}
+.switch{width:38px;height:22px;border-radius:999px;background:var(--appborder,#E4E0D8);position:relative;cursor:pointer;flex-shrink:0;}
+.switch.on{background:var(--safezone);}
+.switch::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s;}
+.switch.on::after{left:18px;}
+
+.footer-note{max-width:760px;text-align:center;font-size:12px;color:var(--text-muted);line-height:1.6;}
+.footer-note code{background:var(--surface);border:1px solid var(--border);padding:1px 6px;border-radius:5px;}
+
+@media (max-width:420px){.phone{width:300px;height:620px;}}
+</style>
+
+<div class="page-head">
+  <div class="eyebrow">CS 546 · Milestone 3 · UX Track</div>
+  <h1>BackToOwner — Hi-Fi Prototype</h1>
+  <p>AI-assisted lost-and-found for WPI students. Breadth: home feed, map, chat and profile exist at a high level. Depth: the two focus features — the 3-step Snap Report and the Explainable Match Card — are built through errors, defaults and edge cases.</p>
+</div>
+
+<div class="controls">
+  <button class="btn btn-task1" onclick="go('s1')">▶ Start Task 1 — Report a found item</button>
+  <button class="btn btn-task2" onclick="go('t2-1')">▶ Start Task 2 — Respond to a match</button>
+  <button class="btn btn-ghost" id="theme-btn" onclick="toggleAppTheme()">🌙 App: Light mode</button>
+  <button class="btn btn-ghost" onclick="go('s1')">⟲ Reset to Home</button>
+</div>
+<div class="legend">
+  <span><i class="dot" style="background:var(--teal)"></i>Found / agrees</span>
+  <span><i class="dot" style="background:var(--amber)"></i>Lost / unclear</span>
+  <span><i class="dot" style="background:var(--safezone)"></i>Safe Zone</span>
+  <span><i class="dot" style="background:var(--ai-violet)"></i>AI-suggested</span>
+</div>
+
+<div class="stage">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="phone-screen" id="phone-screen">
+
+      <!-- S1 Home feed -->
+      <div class="screen active" id="s1">
+        <div class="statusbar"><span>2:41</span><span>WPI Wi-Fi ▮▮▮ 100%</span></div>
+        <div class="topbar">
+          <button class="iconbtn" onclick="go('stub-menu')">≡</button>
+          <h2>BackToOwner</h2>
+          <button class="iconbtn" onclick="go('t2-2')" title="Notifications" style="position:relative;">🔔<span style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--crimson);border-radius:50%;"></span></button>
+        </div>
+        <div class="screen-scroll">
+          <div class="content">
+            <div class="match-banner">
+              <b>Possible match</b>
+              <span>Your lost AirPods — 3 clues agree. <a onclick="go('t2-2')">See why →</a></span>
+            </div>
+            <div class="search">🔍 Search "AirPods", "Fuller Labs"…</div>
+            <div class="pillrow">
+              <div class="pill active">All</div><div class="pill">Lost</div><div class="pill">Found</div>
+            </div>
+            <div class="pillrow">
+              <div class="pill cat">Electronics</div><div class="pill cat">Keys</div><div class="pill cat">ID cards</div><div class="pill cat">Bottles</div><div class="pill cat">+ More</div>
+            </div>
+            <div class="card itemrow" onclick="go('t2-2')">
+              <div class="thumb">🎧</div>
+              <div class="itemmeta"><span class="tag found">Found</span><span class="itemtitle">White earbud case</span><span class="itemsub">Gordon Library · 2nd fl · 3h ago</span></div>
+            </div>
+            <div class="card itemrow">
+              <div class="thumb">🧴</div>
+              <div class="itemmeta"><span class="tag lost">Lost</span><span class="itemtitle">Black water bottle</span><span class="itemsub">Fuller Labs · 1d ago</span></div>
+            </div>
+            <div class="card itemrow">
+              <div class="thumb">🔢</div>
+              <div class="itemmeta"><span class="tag found">Found</span><span class="itemtitle">TI-84 calculator</span><span class="itemsub">Campus Center · 1d ago</span></div>
+            </div>
+          </div>
+        </div>
+        <button class="fab" onclick="go('t1-1')">＋ Report</button>
+        <div class="tabbar">
+          <div class="tab active" onclick="go('s1')"><span>⌂</span>Home</div>
+          <div class="tab" onclick="go('stub-map')"><span>🗺</span>Map</div>
+          <div class="tab" onclick="go('t1-1')"><span>＋</span>Report</div>
+          <div class="tab" onclick="go('stub-chats')"><span>💬</span>Chats</div>
+          <div class="tab" onclick="go('stub-profile')"><span>◍</span>Profile</div>
+        </div>
+      </div>
+
+      <!-- T1-1 What happened -->
+      <div class="screen" id="t1-1">
+        <div class="statusbar"><span>2:41</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('s1')">✕</button><h2>Report an item</h2><span style="width:32px"></span></div>
+        <div class="screen-scroll"><div class="content" style="padding-top:30px;">
+          <div class="choice-card" onclick="go('t1-2')">
+            <div class="choice-emoji">🙌</div>
+            <div><div class="choice-title">I found something</div><div class="choice-sub">Snap it, we'll find the owner</div></div>
+          </div>
+          <div class="choice-card" onclick="go('stub-lost')">
+            <div class="choice-emoji">🔎</div>
+            <div><div class="choice-title">I lost something</div><div class="choice-sub">Describe it, we'll watch for matches</div></div>
+          </div>
+          <div class="hint" style="text-align:center;">Both take 3 quick steps.</div>
+        </div></div>
+      </div>
+
+      <!-- T1-2 Snap photo -->
+      <div class="screen" id="t1-2">
+        <div class="statusbar"><span>2:42</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t1-1')">←</button><h2>Found item</h2><span class="step-dim">1 of 3</span></div>
+        <div class="steps"><i class="done"></i><i></i><i></i></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="photowell"><div class="frame"></div><span class="cap">📷 Camera viewfinder</span></div>
+          <div class="hint" style="text-align:center;">Center the item. Dim light is OK — you can fix tags next.</div>
+          <div class="shutter-row">
+            <div class="sidebtn" onclick="go('t1-3')">🖼</div>
+            <div class="shutter" onclick="go('t1-3')"></div>
+            <div class="sidebtn" style="opacity:0;">·</div>
+          </div>
+          <div style="text-align:center;"><a class="editlink" style="color:var(--appmuted,#5E6670)" onclick="go('t1-3')">Skip photo</a></div>
+        </div></div>
+      </div>
+
+      <!-- T1-3 Describe -->
+      <div class="screen" id="t1-3">
+        <div class="statusbar"><span>2:42</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t1-2')">←</button><h2>Found item</h2><span class="step-dim">2 of 3</span></div>
+        <div class="steps"><i class="done"></i><i class="done"></i><i></i></div>
+        <div class="screen-scroll"><div class="content">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="thumb" style="width:44px;height:44px;">🎧</div>
+            <div style="font-size:12px;color:var(--appmuted,#5E6670);">Photo added. <a class="editlink" onclick="go('t1-2')">Retake</a></div>
+          </div>
+          <div class="card" style="border-style:dashed;border-color:var(--ai-violet);">
+            <div style="font-size:11px;font-weight:800;color:var(--ai-violet);margin-bottom:9px;">✦ AI SUGGESTED FROM YOUR PHOTO</div>
+            <div class="chipgroup" id="ai-chips">
+              <span class="chip chip-ai" onclick="toggleChip(this)">Earbuds ✓</span>
+              <span class="chip chip-ai" onclick="toggleChip(this)">White ✓</span>
+              <span class="chip chip-ai" onclick="toggleChip(this)">Charging case ✓</span>
+              <span class="chip chip-ai off" onclick="toggleChip(this)">Headphones</span>
+              <span class="chip chip-ai off" onclick="toggleChip(this)">Soap</span>
+            </div>
+            <div class="hint" style="margin-top:8px;">Tap to keep or drop. AI can be wrong — "Soap" is not this item.</div>
+          </div>
+          <div><label class="field-label">Category</label>
+            <div class="textbox" style="margin-top:6px;display:flex;justify-content:space-between;">Electronics <span class="ai-src">✦ AI</span></div>
+          </div>
+          <div><label class="field-label">Your words (optional)</label>
+            <textarea class="textbox" style="margin-top:6px;resize:none;height:56px;">AirPods case, small scratch on lid</textarea>
+            <div class="hint">Your words are shown to owners exactly as typed.</div>
+          </div>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-primary" onclick="go('t1-4')">Next: where?</button></div>
+      </div>
+
+      <!-- T1-4 Where -->
+      <div class="screen" id="t1-4">
+        <div class="statusbar"><span>2:43</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t1-3')">←</button><h2>Found item</h2><span class="step-dim">3 of 3</span></div>
+        <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="minimap">
+            <div class="pin lib" style="top:38%;left:28%;"><div class="mark">🏛</div>Gordon Library</div>
+            <div class="pin ctr" style="top:55%;left:68%;"><div class="mark">⛋</div>Campus Ctr</div>
+          </div>
+          <div class="textbox" style="display:flex;justify-content:space-between;">📍 Gordon Library (from GPS) <span>▾</span></div>
+          <div><label class="field-label">Floor / area</label>
+            <div class="pillrow" style="margin-top:6px;">
+              <div class="pill">1st</div><div class="pill active">2nd</div><div class="pill">3rd</div><div class="pill">Café</div>
+            </div>
+          </div>
+          <div><label class="field-label">Where is it now?</label>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+              <div class="radiorow" onclick="selectRadio(this)"><div class="radio-dot"></div><div><div class="radiotitle">With me</div></div></div>
+              <div class="radiorow selected" onclick="selectRadio(this)"><div class="radio-dot"></div><div><div class="radiotitle">Handed to <b>Library Service Desk</b> <span class="shield-sm">🛡</span></div><div class="radiosub">Safe Zone — owner picks up there</div></div></div>
+              <div class="radiorow" onclick="selectRadio(this)"><div class="radio-dot"></div><div><div class="radiotitle">Left where I found it</div></div></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-primary" onclick="go('t1-5')">Review</button></div>
+      </div>
+
+      <!-- T1-5 Review -->
+      <div class="screen" id="t1-5">
+        <div class="statusbar"><span>2:43</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t1-4')">←</button><h2>Review &amp; post</h2><span style="width:32px"></span></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="card" style="display:flex;gap:12px;">
+            <div class="thumb">🎧</div>
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:13.5px;">Found · Electronics</div>
+              <div class="hint">Gordon Library · 2nd fl</div>
+              <div class="hint">Now at: Library Service Desk 🛡</div>
+              <div class="chipgroup" style="margin-top:8px;">
+                <span class="chip chip-ai" style="font-size:11px;padding:4px 9px;">✦ Earbuds</span>
+                <span class="chip chip-ai" style="font-size:11px;padding:4px 9px;">✦ White</span>
+                <span class="chip chip-ai" style="font-size:11px;padding:4px 9px;">✦ Charging case</span>
+              </div>
+              <div style="font-size:12.5px;margin-top:8px;">"AirPods case, small scratch on lid" <a class="editlink" onclick="go('t1-3')">Edit</a></div>
+            </div>
+          </div>
+          <div class="toggle-row card"><span>Blur names / ID numbers in photo</span><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+          <div><label class="field-label">Owner check (optional)</label>
+            <div class="textbox" style="margin-top:6px;">What sticker is on the case?</div>
+            <div class="hint">Claimers must answer before they can chat with you. Only you see answers. Don't mention this detail in your post.</div>
+          </div>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-primary" onclick="go('t1-6')">Post found item</button></div>
+      </div>
+
+      <!-- T1-6 Posted -->
+      <div class="screen" id="t1-6">
+        <div class="statusbar"><span>2:44</span><span>▮▮▮</span></div>
+        <div class="topbar"><h2>Posted</h2></div>
+        <div class="center-flow">
+          <div class="emoji-big">✅</div>
+          <div style="font-weight:700;font-size:16px;">Your found item is live</div>
+          <div class="card" style="text-align:left;width:100%;">
+            <div style="font-size:11px;font-weight:800;color:var(--appmuted,#5E6670);letter-spacing:.05em;margin-bottom:6px;">CHECKING LOST REPORTS…</div>
+            <div style="font-size:13px;line-height:1.5;">Compared with 14 open lost reports. <b>1 possible owner</b> — we've alerted them. You'll get a chat request after they answer your owner check.</div>
+          </div>
+          <div class="hint">Nothing else to do. The desk keeps the item.</div>
+        </div>
+        <div class="btn-stack"><button class="btn-full btn-outline" onclick="go('s1')">View my post</button><button class="btn-full btn-primary" onclick="go('s1')">Done</button></div>
+      </div>
+
+      <!-- T2-1 Lock screen -->
+      <div class="screen" id="t2-1">
+        <div class="notif-wrap">
+          <div><div class="lock-clock">2:41</div><div class="lock-date">Monday, November 9</div></div>
+          <div class="notif-card" onclick="go('t2-2')">
+            <div class="src"><span>BackToOwner</span><span>now</span></div>
+            <b>Possible match for your lost AirPods</b>
+            <div class="body">3 clues agree, 1 unclear. Tap to see why.</div>
+          </div>
+          <div class="tap-hint">↑ Tap the notification</div>
+        </div>
+      </div>
+
+      <!-- T2-2 Explainable match card -->
+      <div class="screen" id="t2-2">
+        <div class="statusbar"><span>2:41</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('s1')">←</button><h2>Possible match</h2><button class="iconbtn" onclick="go('t2-2b')">?</button></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="compare-row">
+            <div class="compare-col"><span class="cap">Your report</span><div class="thumb" style="width:100%;height:70px;border-radius:10px;">—</div><span class="txt">White AirPods Pro, cat sticker on case. Gordon Library, ~11am.</span></div>
+            <div class="compare-col"><span class="cap">Found report</span><div class="thumb" style="width:100%;height:70px;border-radius:10px;">🎧</div><span class="txt">"AirPods case, small scratch on lid." Gordon Library 2nd fl.</span></div>
+          </div>
+          <div class="strength-wrap">
+            <span class="strength-label">Strong match</span>
+            <div class="strength-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          </div>
+          <div class="card" style="padding:4px 14px;">
+            <div class="clue"><div class="clue-mark ok">✓</div><div class="clue-text"><b>Same kind of item.</b><div>Photo shows a white earbud case <span class="ai-src">✦ AI read photo</span></div></div></div>
+            <div class="clue"><div class="clue-mark ok">✓</div><div class="clue-text"><b>Same place.</b><div>Found in Gordon Library — where you said you lost it.</div></div></div>
+            <div class="clue"><div class="clue-mark ok">✓</div><div class="clue-text"><b>Right time.</b><div>Found 3h after you lost it.</div></div></div>
+            <div class="clue"><div class="clue-mark unsure">?</div><div class="clue-text"><b>Can't confirm sticker.</b><div>Not visible in the photo (case is face-down).</div></div></div>
+          </div>
+          <div class="warnbox">⚠ AI matches can be wrong. Compare the photo yourself — the finder will ask you a question only the owner can answer.</div>
+        </div></div>
+        <div class="btn-stack">
+          <button class="btn-full btn-primary" onclick="go('t2-3')">It's mine — verify</button>
+          <div class="btn-row">
+            <button class="btn-full btn-outline" onclick="go('t2-4b')">Not sure — ask finder</button>
+            <button class="btn-full btn-outline" onclick="go('t2-2c')">Not mine</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- T2-2b How matching works -->
+      <div class="screen" id="t2-2b">
+        <div class="statusbar"><span>2:42</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t2-2')">←</button><h2>How matching works</h2><span style="width:32px"></span></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="card helpcard"><b>We compare 4 clues</b>
+            <ol><li>What the item is (AI reads the photo ✦)</li><li>Your words vs. the finder's words</li><li>Building and floor</li><li>Time lost vs. time found</li></ol>
+          </div>
+          <div class="card helpcard"><b>Strength</b>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;font-size:12.5px;">
+              <div style="display:flex;gap:8px;align-items:center;"><div class="strength-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>Very strong — all 4 agree</div>
+              <div style="display:flex;gap:8px;align-items:center;"><div class="strength-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>Strong — 3 agree, none conflict</div>
+              <div style="display:flex;gap:8px;align-items:center;"><div class="strength-bars"><i class="on"></i><i class="on"></i><i></i><i></i></div>Possible — 2 agree</div>
+            </div>
+            <div class="hint">We don't alert you below "Possible".</div>
+          </div>
+          <div class="card helpcard"><b>You stay in control</b><div class="hint">Nothing is handed over automatically. You and the finder confirm in chat, at a staffed Safe Zone.</div></div>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-outline" onclick="go('t2-2')">Back to the match</button></div>
+      </div>
+
+      <!-- T2-2c Not mine -->
+      <div class="screen" id="t2-2c">
+        <div class="statusbar"><span>2:42</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t2-2')">←</button><h2>Not yours?</h2><span style="width:32px"></span></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="hint">What's different? (optional — helps future matches)</div>
+          <div class="chipgroup">
+            <span class="chip chip-reason" onclick="toggleReason(this)">Different model</span>
+            <span class="chip chip-reason" onclick="toggleReason(this)">Different color</span>
+            <span class="chip chip-reason on" onclick="toggleReason(this)">No sticker</span>
+            <span class="chip chip-reason" onclick="toggleReason(this)">Wrong place</span>
+            <span class="chip chip-reason" onclick="toggleReason(this)">Photo unclear</span>
+          </div>
+          <div class="okbox" style="background:rgba(0,0,0,.04);color:var(--appmuted,#5E6670);">We'll keep watching and alert you only for Possible or stronger matches.</div>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-primary" onclick="go('s1')">Done</button><div style="text-align:center;"><a class="editlink" style="color:var(--appmuted,#5E6670)" onclick="go('t2-2')">Actually, take me back</a></div></div>
+      </div>
+
+      <!-- T2-3 Owner check -->
+      <div class="screen" id="t2-3">
+        <div class="statusbar"><span>2:42</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t2-2')">←</button><h2>Prove it's yours</h2><span style="width:32px"></span></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="hint">The finder asks:</div>
+          <div class="card" style="font-weight:700;font-size:14px;">"What sticker is on the case?"</div>
+          <input class="textbox" value="A grey cat sticker">
+          <div class="hint">Your answer goes only to the finder. Wrong answers can still chat — the finder decides.</div>
+          <div><label class="field-label">Extra proof (optional)</label>
+            <div class="textbox" style="margin-top:6px;color:var(--appmuted,#5E6670);">＋ Add a photo (e.g., you with the AirPods)</div>
+          </div>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-primary" onclick="go('t2-4')">Send answer &amp; open chat</button></div>
+      </div>
+
+      <!-- T2-4b Ask finder -->
+      <div class="screen" id="t2-4b">
+        <div class="statusbar"><span>2:43</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t2-2')">←</button><h2>Ask the finder</h2><span style="width:32px"></span></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="okbox">🔒 You'll answer the owner check first, then ask anything.</div>
+          <div class="hint">Quick questions:</div>
+          <div class="chipgroup">
+            <span class="chip chip-reason">Is there a sticker on the back?</span>
+            <span class="chip chip-reason">Pro or regular?</span>
+            <span class="chip chip-reason">Can you send another photo?</span>
+          </div>
+          <textarea class="textbox" style="height:60px;resize:none;" placeholder="Type a question…"></textarea>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-primary" onclick="go('t2-3')">Continue to owner check</button></div>
+      </div>
+
+      <!-- T2-4 Chat -->
+      <div class="screen" id="t2-4">
+        <div class="statusbar"><span>2:45</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t2-2')">←</button><h2 style="font-size:14.5px;">Finder · WPI verified ✓</h2><button class="iconbtn" onclick="go('stub-menu')">⋯</button></div>
+        <div class="lockbar">🔒 Chat stays in the app. No phone numbers needed.</div>
+        <div class="chatlog">
+          <div style="align-self:center;font-size:11px;color:var(--appmuted,#5E6670);">You answered the owner check ✓</div>
+          <div class="chatbubble them">Yes, that's the sticker! I gave them to the Library Service Desk.</div>
+          <div class="chatbubble me">Thank you!! When can I get them?</div>
+          <div class="chatbubble them">Desk is open till midnight. Pick any time 🙂</div>
+        </div>
+        <div class="btn-stack" style="padding-bottom:10px;"><button class="btn-full btn-safezone" onclick="go('t2-5')">🛡 Set pickup spot &amp; time</button></div>
+        <div class="btn-row" style="padding:0 16px 10px;">
+          <button class="btn-full btn-outline" style="padding:8px;font-size:12px;">On my way</button>
+          <button class="btn-full btn-outline" style="padding:8px;font-size:12px;">Thanks!</button>
+          <button class="btn-full btn-outline" style="padding:8px;font-size:12px;">Meet later?</button>
+        </div>
+        <div class="chatinput"><input class="textbox" placeholder="Message…"></div>
+      </div>
+
+      <!-- T2-5 Pick safe zone -->
+      <div class="screen" id="t2-5">
+        <div class="statusbar"><span>2:46</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t2-4')">←</button><h2>Pickup spot</h2><span style="width:32px"></span></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="minimap">
+            <div class="pin lib" style="top:35%;left:25%;"><div class="mark">🛡</div></div>
+            <div class="pin ctr" style="top:55%;left:65%;"><div class="mark">🛡</div></div>
+          </div>
+          <div class="radiorow selected" onclick="selectRadio(this)"><div class="radio-dot"></div><div><div class="radiotitle">Library Service Desk · item is here</div><div class="radiosub">Open till 12am · 2 min walk</div></div></div>
+          <div class="radiorow" onclick="selectRadio(this)"><div class="radio-dot"></div><div><div class="radiotitle">Campus Center Info Desk</div><div class="radiosub">Open till 10pm · 5 min</div></div></div>
+          <div class="radiorow" onclick="selectRadio(this)"><div class="radio-dot"></div><div><div class="radiotitle">WPI Police HQ</div><div class="radiosub">24/7 · 8 min</div></div></div>
+          <div><label class="field-label">When</label>
+            <div class="timechip-row" style="margin-top:8px;">
+              <div class="timechip" onclick="selectChipRow(this)">Now</div>
+              <div class="timechip on" onclick="selectChipRow(this)">4:00pm</div>
+              <div class="timechip" onclick="selectChipRow(this)">6:00pm</div>
+              <div class="timechip" onclick="selectChipRow(this)">Pick…</div>
+            </div>
+          </div>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-safezone" onclick="go('t2-6')">Confirm pickup</button></div>
+      </div>
+
+      <!-- T2-6 Pickup confirmed -->
+      <div class="screen" id="t2-6">
+        <div class="statusbar"><span>2:47</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t2-4')">←</button><h2>Pickup set</h2><span style="width:32px"></span></div>
+        <div class="screen-scroll"><div class="content">
+          <div class="card">
+            <div style="font-weight:700;font-size:14px;">🛡 Library Service Desk</div>
+            <div class="hint">Today · 4:00pm</div>
+            <div class="hint" style="color:var(--teal);font-weight:700;">Finder notified ✓</div>
+          </div>
+          <div class="code-display">
+            <div class="hint" style="margin-bottom:8px;">SHOW THIS CODE AT THE DESK</div>
+            <div class="code">4F7K</div>
+          </div>
+          <div class="hint" style="text-align:center;">Desk staff match the code to the item — no names needed.</div>
+          <div class="btn-row"><button class="btn-full btn-outline">Directions</button><button class="btn-full btn-outline" onclick="go('t2-5')">Change time</button></div>
+        </div></div>
+        <div class="btn-stack"><button class="btn-full btn-primary" onclick="go('t2-7')">I got it back</button></div>
+      </div>
+
+      <!-- T2-7 Reunited -->
+      <div class="screen" id="t2-7">
+        <div class="statusbar"><span>4:06</span><span>▮▮▮</span></div>
+        <div class="topbar"><h2>Reunited</h2></div>
+        <div class="center-flow">
+          <div class="emoji-big">🎉</div>
+          <div style="font-weight:700;font-size:16px;">AirPods back with their owner</div>
+          <div class="hint">Both posts are closed and removed from the map.</div>
+          <div class="card" style="width:100%;text-align:left;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Did "Why this match?" help you decide?</div>
+            <div class="chipgroup"><span class="chip chip-reason on">👍 Yes</span><span class="chip chip-reason">😐 Somewhat</span><span class="chip chip-reason">👎 No</span></div>
+          </div>
+          <input class="textbox" placeholder="Say thanks to the finder (optional)">
+        </div>
+        <div class="btn-stack"><button class="btn-full btn-primary" onclick="go('s1')">Done</button></div>
+      </div>
+
+      <!-- Stubs: breadth only -->
+      <div class="screen" id="stub-map">
+        <div class="statusbar"><span>2:41</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('s1')">←</button><h2>Map</h2><span style="width:32px"></span></div>
+        <div class="stub">🗺<br>Campus map of open Lost / Found pins by building.<br><span style="font-size:11px;">(breadth-only — not a depth feature for M3)</span></div>
+        <div class="tabbar">
+          <div class="tab" onclick="go('s1')"><span>⌂</span>Home</div>
+          <div class="tab active"><span>🗺</span>Map</div>
+          <div class="tab" onclick="go('t1-1')"><span>＋</span>Report</div>
+          <div class="tab" onclick="go('stub-chats')"><span>💬</span>Chats</div>
+          <div class="tab" onclick="go('stub-profile')"><span>◍</span>Profile</div>
+        </div>
+      </div>
+      <div class="screen" id="stub-chats">
+        <div class="statusbar"><span>2:41</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('s1')">←</button><h2>Chats</h2><span style="width:32px"></span></div>
+        <div class="stub">💬<br>List of in-app chat threads with finders/owners.</div>
+        <div class="tabbar">
+          <div class="tab" onclick="go('s1')"><span>⌂</span>Home</div>
+          <div class="tab" onclick="go('stub-map')"><span>🗺</span>Map</div>
+          <div class="tab" onclick="go('t1-1')"><span>＋</span>Report</div>
+          <div class="tab active"><span>💬</span>Chats</div>
+          <div class="tab" onclick="go('stub-profile')"><span>◍</span>Profile</div>
+        </div>
+      </div>
+      <div class="screen" id="stub-profile">
+        <div class="statusbar"><span>2:41</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('s1')">←</button><h2>Profile</h2><span style="width:32px"></span></div>
+        <div class="stub">◍<br>WPI-verified account, posting history, notification settings.</div>
+        <div class="tabbar">
+          <div class="tab" onclick="go('s1')"><span>⌂</span>Home</div>
+          <div class="tab" onclick="go('stub-map')"><span>🗺</span>Map</div>
+          <div class="tab" onclick="go('t1-1')"><span>＋</span>Report</div>
+          <div class="tab" onclick="go('stub-chats')"><span>💬</span>Chats</div>
+          <div class="tab active"><span>◍</span>Profile</div>
+        </div>
+      </div>
+      <div class="screen" id="stub-menu">
+        <div class="statusbar"><span>2:41</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('s1')">←</button><h2>Menu</h2><span style="width:32px"></span></div>
+        <div class="stub">≡<br>Settings, help, sign out (not a focus feature).</div>
+      </div>
+      <div class="screen" id="stub-lost">
+        <div class="statusbar"><span>2:41</span><span>▮▮▮</span></div>
+        <div class="topbar"><button class="iconbtn" onclick="go('t1-1')">←</button><h2>Lost item</h2><span style="width:32px"></span></div>
+        <div class="stub">🔎<br>Same 3-step flow as Found (Photo → Describe → Where you lost it), reusing Photo/Describe/Where. Not re-prototyped — identical structure to Task 1.</div>
+        <div class="btn-stack"><button class="btn-full btn-outline" onclick="go('t1-2')">See the shared 3-step flow</button></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px;max-width:300px;">
+    <div class="card" style="box-shadow:none;background:var(--surface);">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Task 1 · Report a found item</div>
+      <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;">
+        <a class="editlink" onclick="go('s1')">S1 Home feed</a>
+        <a class="editlink" onclick="go('t1-1')">T1-1 What happened?</a>
+        <a class="editlink" onclick="go('t1-2')">T1-2 Snap a photo</a>
+        <a class="editlink" onclick="go('t1-3')">T1-3 Describe it</a>
+        <a class="editlink" onclick="go('t1-4')">T1-4 Where?</a>
+        <a class="editlink" onclick="go('t1-5')">T1-5 Review &amp; post</a>
+        <a class="editlink" onclick="go('t1-6')">T1-6 Posted + match check</a>
+      </div>
+    </div>
+    <div class="card" style="box-shadow:none;background:var(--surface);">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Task 2 · Respond to a match</div>
+      <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;">
+        <a class="editlink" onclick="go('t2-1')">T2-1 Match alert</a>
+        <a class="editlink" onclick="go('t2-2')">T2-2 Why this match?</a>
+        <a class="editlink" onclick="go('t2-2b')">T2-2b How matching works</a>
+        <a class="editlink" onclick="go('t2-2c')">T2-2c Not mine</a>
+        <a class="editlink" onclick="go('t2-4b')">T2-4b Ask finder</a>
+        <a class="editlink" onclick="go('t2-3')">T2-3 Owner check</a>
+        <a class="editlink" onclick="go('t2-4')">T2-4 In-app chat</a>
+        <a class="editlink" onclick="go('t2-5')">T2-5 Pick a Safe Zone</a>
+        <a class="editlink" onclick="go('t2-6')">T2-6 Pickup confirmed</a>
+        <a class="editlink" onclick="go('t2-7')">T2-7 Reunited</a>
+      </div>
+    </div>
+    <div class="card" style="box-shadow:none;background:var(--surface);">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Breadth (high-level only)</div>
+      <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;">
+        <a class="editlink" onclick="go('stub-map')">Map</a>
+        <a class="editlink" onclick="go('stub-chats')">Chats list</a>
+        <a class="editlink" onclick="go('stub-profile')">Profile</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Depth features (built with error states, defaults, and edge cases): the <b>3-step Snap Report</b> and the <b>Explainable Match Card</b>. Every other screen exists at breadth level per the M3 brief ("give the illusion of a fully functional prototype"). Screen flow and copy carried over from the Milestone 2 low-fi prototype (<code>BackToOwner_M2_PartB_LowFi_Prototype_Screens</code>) and restyled against the Milestone 2 mood board palette and type system.
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  var el = document.getElementById(id);
+  if(el){ el.classList.add('active'); el.querySelector('.screen-scroll')?.scrollTo(0,0); }
+}
+function toggleChip(el){ el.classList.toggle('off'); el.textContent = el.textContent.replace(' ✓','').trim(); if(!el.classList.contains('off')){ el.textContent = el.textContent + ' ✓'; } }
+function toggleReason(el){
+  if(el.classList.contains('chip-ai')) return;
+  var parent = el.parentElement;
+  if(parent.id==='ai-chips') return;
+  el.classList.toggle('on');
+}
+function selectRadio(el){
+  el.parentElement.querySelectorAll('.radiorow').forEach(r=>r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectChipRow(el){
+  el.parentElement.querySelectorAll('.timechip').forEach(r=>r.classList.remove('on'));
+  el.classList.add('on');
+}
+var appDark = false;
+function toggleAppTheme(){
+  appDark = !appDark;
+  var screen = document.getElementById('phone-screen');
+  var btn = document.getElementById('theme-btn');
+  if(appDark){
+    screen.style.setProperty('--appbg', '#16181C');
+    screen.style.setProperty('--appink', '#F2F0EC');
+    screen.style.setProperty('--appsurface', '#1f2227');
+    screen.style.setProperty('--appmuted', '#9aa1ab');
+    screen.style.setProperty('--appborder', '#2c2f35');
+    btn.textContent = '☀ App: Dark mode';
+  } else {
+    screen.style.setProperty('--appbg', '#F7F5F1');
+    screen.style.setProperty('--appink', '#1E2227');
+    screen.style.setProperty('--appsurface', '#FFFFFF');
+    screen.style.setProperty('--appmuted', '#5E6670');
+    screen.style.setProperty('--appborder', '#E4E0D8');
+    btn.textContent = '🌙 App: Light mode';
+  }
+  document.querySelectorAll('.screen').forEach(s=>s.style.background='var(--appbg)');
+}
+</script>

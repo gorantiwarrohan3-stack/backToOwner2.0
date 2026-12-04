@@ -1,0 +1,98 @@
+export type ItemStatus = 'lost' | 'found';
+export type Category =
+  'Electronics' | 'Keys' | 'ID cards' | 'Bottles' | 'Clothing' | 'Books' | 'Bags' | 'Other';
+export type Strength = 'very_strong' | 'strong' | 'possible';
+
+export interface AiTag {
+  label: string;
+  kept: boolean;
+}
+
+export interface Item {
+  id: string;
+  status: ItemStatus;
+  category: Category;
+  title: string;
+  photoUri?: string;
+  aiTags: AiTag[];
+  userWords?: string;
+  buildingId: string;
+  floor: string;
+  placeNote?: string;
+  custody: 'with_finder' | 'safe_zone' | 'left_in_place';
+  safeZoneId?: string;
+  ownerCheckQuestion?: string;
+  createdAt: number;
+  closed?: boolean;
+  mine?: boolean;
+}
+
+export type ItemDraft = Omit<Item, 'id' | 'createdAt' | 'closed'>;
+
+export interface Clue {
+  kind: 'item' | 'place' | 'time' | 'detail';
+  state: 'agree' | 'unclear';
+  title: string;
+  detail: string;
+  aiRead?: boolean;
+}
+
+export interface Match {
+  id: string;
+  lostItemId: string;
+  foundItemId: string;
+  strength: Strength;
+  clues: Clue[];
+  status: 'new' | 'verifying' | 'chatting' | 'pickup_set' | 'reunited' | 'dismissed';
+  notMineReasons?: string[];
+  pickup?: { safeZoneId: string; timeISO: string; code: string };
+}
+
+export interface ChatMessage {
+  id: string;
+  matchId: string;
+  from: 'me' | 'finder';
+  text: string;
+  at: number;
+}
+
+/** One row of the Chats tab. */
+export interface ChatThread {
+  matchId: string;
+  itemTitle: string;
+  lastMessage: string;
+  lastAt: number;
+  unread: boolean;
+}
+
+export interface ItemFilter {
+  status?: ItemStatus | 'all';
+  categories?: Category[];
+  query?: string;
+  includeClosed?: boolean;
+}
+
+export interface MatchCheckResult {
+  compared: number;
+  possibleOwners: number;
+  matchId?: string;
+}
+
+/** In-progress Report Found / Report Lost form (not yet an Item). */
+export interface ReportDraft {
+  status: ItemStatus;
+  photoUri?: string;
+  aiTags: AiTag[];
+  category?: Category;
+  categoryFromAi: boolean;
+  userWords: string;
+  buildingId?: string;
+  locationFromGps: boolean;
+  floor?: string;
+  placeNote: string;
+  custody: Item['custody'];
+  safeZoneId?: string;
+  blurPhoto: boolean;
+  ownerCheckQuestion: string;
+  lostWhen?: string;
+}

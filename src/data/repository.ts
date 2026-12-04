@@ -1,0 +1,47 @@
+import type {
+  AiTag,
+  Category,
+  ChatMessage,
+  ChatThread,
+  Item,
+  ItemDraft,
+  ItemFilter,
+  Match,
+  MatchCheckResult,
+} from '@/types';
+import { mockRepository } from './mockRepository';
+
+/**
+ * The only way screens read or write data. Swap the implementation at the bottom of this
+ * file to move from in-memory mocks to a real backend; no screen should need to change.
+ */
+export interface Repository {
+  listItems(filter?: ItemFilter): Promise<Item[]>;
+  getItem(id: string): Promise<Item | undefined>;
+  createItem(draft: ItemDraft): Promise<Item>;
+  closeItem(id: string): Promise<void>;
+
+  listMatches(): Promise<Match[]>;
+  getMatch(id: string): Promise<Match | undefined>;
+  dismissMatch(id: string, reasons: string[]): Promise<void>;
+  submitOwnerCheck(matchId: string, answer: string, extraPhotoUri?: string): Promise<void>;
+  setPickup(matchId: string, safeZoneId: string, timeISO: string): Promise<Match>;
+  closeMatch(matchId: string): Promise<void>;
+
+  listThreads(): Promise<ChatThread[]>;
+  listMessages(matchId: string): Promise<ChatMessage[]>;
+  sendMessage(matchId: string, text: string): Promise<ChatMessage>;
+  markThreadRead(matchId: string): Promise<void>;
+
+  /** Mock AI. */
+  suggestTags(photoUri: string | undefined, category?: Category): Promise<AiTag[]>;
+  runMatchCheck(newItem: Item): Promise<MatchCheckResult>;
+
+  resetDemo(): Promise<void>;
+
+  /** Notifies when any data changes. Returns an unsubscribe function. */
+  subscribe(listener: () => void): () => void;
+}
+
+// TODO(backend): replace `mockRepository` with an API-backed Repository implementation.
+export const repository: Repository = mockRepository;

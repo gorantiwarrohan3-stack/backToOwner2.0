@@ -1,0 +1,8 @@
+---
+alwaysApply: true
+---
+Follow PRD.md exactly. Build only the phase I ask for.
+Use TypeScript (strict), Expo, Expo Router, Zustand.
+Put all colors, fonts and spacing in src/theme. No inline hex values elsewhere.
+Screens read data only through src/data/repository.ts.
+After each phase, tell me how to run and check it.

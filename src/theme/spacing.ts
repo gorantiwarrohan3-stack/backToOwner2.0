@@ -1,0 +1,38 @@
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  /** Screen horizontal padding. */
+  screenX: 16,
+  /** Vertical gap between blocks. */
+  block: 14,
+  lg: 20,
+  xl: 28,
+} as const;
+
+export const radius = {
+  card: 14,
+  button: 12,
+  pill: 999,
+  thumb: 10,
+} as const;
+
+export const sizes = {
+  /** Minimum touch target (dp). */
+  touch: 48,
+  maxContentWidth: 560,
+  buttonVPad: 14,
+  iconStroke: 2,
+  thumbSm: 52,
+  thumbMd: 96,
+  shutter: 58,
+  stepBarHeight: 4,
+  dashedBorder: 1.5,
+} as const;
+
+/** Breakpoints in dp (PRD section 10). */
+export const breakpoints = {
+  regular: 360,
+  wide: 600,
+  grid: 840,
+} as const;

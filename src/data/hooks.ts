@@ -1,0 +1,58 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { ChatThread, Item, ItemFilter, Match } from '@/types';
+import { repository } from './repository';
+
+export interface Query<T> {
+  data: T | undefined;
+  loading: boolean;
+}
+
+/**
+ * Runs `fetcher` (must be referentially stable, e.g. from useCallback) and re-runs it
+ * whenever repository data changes.
+ */
+export function useRepoQuery<T>(fetcher: () => Promise<T>): Query<T> {
+  const [data, setData] = useState<T | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const result = await fetcher();
+        if (alive) setData(result);
+      } finally {
+        if (alive) setLoading(false);
+      }
+    };
+    load();
+    const unsubscribe = repository.subscribe(load);
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, [fetcher]);
+
+  return { data, loading };
+}
+
+export function useItemList(filter?: ItemFilter): Query<Item[]> {
+  const key = JSON.stringify(filter ?? {});
+  const fetcher = useCallback(() => repository.listItems(JSON.parse(key) as ItemFilter), [key]);
+  return useRepoQuery(fetcher);
+}
+
+export function useMatchList(): Query<Match[]> {
+  const fetcher = useCallback(() => repository.listMatches(), []);
+  return useRepoQuery(fetcher);
+}
+
+export function useMatch(id: string): Query<Match | undefined> {
+  const fetcher = useCallback(() => repository.getMatch(id), [id]);
+  return useRepoQuery(fetcher);
+}
+
+export function useThreads(): Query<ChatThread[]> {
+  const fetcher = useCallback(() => repository.listThreads(), []);
+  return useRepoQuery(fetcher);
+}
