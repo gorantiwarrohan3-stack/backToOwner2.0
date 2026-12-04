@@ -18,7 +18,26 @@ const config: ExpoConfig = {
       monochromeImage: './assets/android-icon-monochrome.png',
     },
   },
-  plugins: ['expo-router', 'expo-font', 'expo-splash-screen'],
+  plugins: [
+    'expo-router',
+    'expo-font',
+    'expo-splash-screen',
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'BackToOwner uses the camera to photograph the item you found.',
+        recordAudioAndroid: false,
+      },
+    ],
+    [
+      'expo-image-picker',
+      { photosPermission: 'BackToOwner lets you choose a photo of the item you found.' },
+    ],
+    [
+      'expo-location',
+      { locationWhenInUsePermission: 'We use your location only to fill in the building name.' },
+    ],
+  ],
 };
 
 export default config;

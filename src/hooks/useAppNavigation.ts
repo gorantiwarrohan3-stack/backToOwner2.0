@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { useToast } from '@/components/Toast';
+import { useReportDraft } from '@/store/useReportDraft';
 
 /**
  * Targets that later phases will build. Until a route file exists the helper shows a
@@ -8,7 +9,7 @@ import { useToast } from '@/components/Toast';
  */
 const TARGETS = {
   reportChoice: { path: '/report-choice', built: true, phase: 1 },
-  reportFound: { path: '/report/found/photo', built: false, phase: 2 },
+  reportFound: { path: '/report/found/photo', built: true, phase: 2 },
   reportLost: { path: '/report/lost/photo', built: false, phase: 2 },
   match: { path: '/match', built: false, phase: 4 },
   item: { path: '/item', built: false, phase: 5 },
@@ -26,6 +27,7 @@ export function useAppNavigation(): (target: NavTarget, id?: string) => void {
         toast.show(`Coming in Phase ${t.phase}`);
         return;
       }
+      if (target === 'reportFound') useReportDraft.getState().start('found');
       router.push((id ? `${t.path}/${id}` : t.path) as never);
     },
     [toast],

@@ -97,6 +97,13 @@ export const gradients = {
 /** Text color on the lock screen (clock, date, notification). */
 export const lockScreenText = neutrals.white;
 
+/** Camera viewfinder backdrop and the guide / control overlay on top of it. */
+export const camera = {
+  backdrop: '#000000',
+  guide: 'rgba(255,255,255,0.85)',
+  control: 'rgba(255,255,255,0.18)',
+} as const;
+
 /** Icon color on the neutral thumbnail placeholder. */
 export const thumbIcon = '#6F685A';
 
@@ -126,6 +133,7 @@ export interface ThemeColors extends Palette {
   gradients: typeof gradients;
   lockScreenText: string;
   thumbIcon: string;
+  camera: typeof camera;
   chipOffBorder: string;
   white: string;
   ink: string;
@@ -139,6 +147,7 @@ export function buildColors(isDark: boolean): ThemeColors {
     gradients,
     lockScreenText,
     thumbIcon,
+    camera,
     chipOffBorder: neutrals.chipOffBorder,
     white: neutrals.white,
     ink: neutrals.ink,
