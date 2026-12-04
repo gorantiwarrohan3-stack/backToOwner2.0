@@ -9,6 +9,7 @@ import type {
   Match,
   MatchCheckResult,
 } from '@/types';
+import { BUILDINGS } from './campus';
 import { mockRepository } from './mockRepository';
 
 /**
@@ -45,3 +46,8 @@ export interface Repository {
 
 // TODO(backend): replace `mockRepository` with an API-backed Repository implementation.
 export const repository: Repository = mockRepository;
+
+/** Display helper so screens never import campus data directly. */
+export function buildingName(id: string): string {
+  return BUILDINGS.find((b) => b.id === id)?.name ?? '';
+}

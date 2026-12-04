@@ -24,3 +24,8 @@ export * from './UserWordsBox';
 export * from './SegmentedControl';
 export * from './Toast';
 export * from './PlaceholderScreen';
+export * from './MatchBanner';
+export * from './SearchField';
+export * from './ChoiceCard';
+export * from './ReportActionBar';
+export * from './HomeHeader';
