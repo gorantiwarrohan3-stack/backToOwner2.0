@@ -21,6 +21,7 @@ function emptyDraft(status: ItemStatus): ReportDraft {
     custody: 'with_finder',
     blurPhoto: true,
     ownerCheckQuestion: '',
+    knownDetail: '',
   };
 }
 

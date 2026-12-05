@@ -22,6 +22,10 @@ export interface Item {
   custody: 'with_finder' | 'safe_zone' | 'left_in_place';
   safeZoneId?: string;
   ownerCheckQuestion?: string;
+  /** Lost reports: a detail only the owner would know. */
+  knownDetail?: string;
+  /** Lost reports: "Just now", "Today", ... */
+  lostWhen?: string;
   createdAt: number;
   closed?: boolean;
   mine?: boolean;
@@ -94,5 +98,6 @@ export interface ReportDraft {
   safeZoneId?: string;
   blurPhoto: boolean;
   ownerCheckQuestion: string;
+  knownDetail: string;
   lostWhen?: string;
 }

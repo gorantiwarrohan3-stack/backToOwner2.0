@@ -11,17 +11,27 @@ export interface ItemRowProps {
   category: Category;
   /** e.g. "Gordon Library · 2nd fl · 3h ago" */
   subtitle: string;
+  /** Optional place description, shown under the subtitle. */
+  note?: string;
   photoUri?: string;
   onPress?: () => void;
 }
 
-export function ItemRow({ title, status, category, subtitle, photoUri, onPress }: ItemRowProps) {
+export function ItemRow({
+  title,
+  status,
+  category,
+  subtitle,
+  note,
+  photoUri,
+  onPress,
+}: ItemRowProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${status === 'found' ? 'Found' : 'Lost'}: ${title}. ${subtitle}`}
+      accessibilityLabel={`${status === 'found' ? 'Found' : 'Lost'}: ${title}. ${subtitle}${note ? `. ${note}` : ''}`}
       style={({ pressed }) => [
         {
           flexDirection: 'row',
@@ -44,6 +54,11 @@ export function ItemRow({ title, status, category, subtitle, photoUri, onPress }
         <AppText variant="caption" muted>
           {subtitle}
         </AppText>
+        {note ? (
+          <AppText variant="caption" muted>
+            {note}
+          </AppText>
+        ) : null}
       </View>
     </Pressable>
   );

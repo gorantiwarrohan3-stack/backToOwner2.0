@@ -10,14 +10,13 @@ import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useHomeFilters } from '@/hooks/useHomeFilters';
 import { sizes, spacing, useTheme } from '@/theme';
 import type { Item } from '@/types';
+import { placeLabel } from '@/utils/place';
 import { relativeTime } from '@/utils/time';
 
 const HERO_FOUND_ID = 'found-airpods';
 
 function subtitleFor(item: Item): string {
-  const place = [buildingName(item.buildingId), item.floor ? `${item.floor} fl` : '']
-    .filter(Boolean)
-    .join(' · ');
+  const place = placeLabel(buildingName(item.buildingId), item.floor);
   return `${place} · ${relativeTime(item.createdAt)}`;
 }
 
@@ -113,6 +112,7 @@ export default function HomeScreen() {
               category={item.category}
               photoUri={item.photoUri}
               subtitle={subtitleFor(item)}
+              note={item.placeNote}
               onPress={() =>
                 item.id === HERO_FOUND_ID ? go('match', newMatch?.id) : go('item', item.id)
               }

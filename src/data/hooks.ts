@@ -56,3 +56,11 @@ export function useThreads(): Query<ChatThread[]> {
   const fetcher = useCallback(() => repository.listThreads(), []);
   return useRepoQuery(fetcher);
 }
+
+export function useItem(id: string | undefined): Query<Item | undefined> {
+  const fetcher = useCallback(
+    () => (id ? repository.getItem(id) : Promise.resolve(undefined)),
+    [id],
+  );
+  return useRepoQuery(fetcher);
+}
