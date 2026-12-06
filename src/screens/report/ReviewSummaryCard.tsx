@@ -1,9 +1,8 @@
 import { View } from 'react-native';
 import { AiTagPill, AppText, Card, Icon, ItemThumb, UserWordsBox } from '@/components';
-import { buildingName, safeZoneForBuilding } from '@/data/repository';
+import { getSafeZone, itemPlaceLabel } from '@/data/repository';
 import { spacing, useTheme } from '@/theme';
 import type { ReportDraft } from '@/types';
-import { placeLabel } from '@/utils/place';
 import { reportCopy } from './reportCopy';
 
 export interface ReviewSummaryCardProps {
@@ -15,11 +14,10 @@ export interface ReviewSummaryCardProps {
 export function ReviewSummaryCard({ draft, onEdit }: ReviewSummaryCardProps) {
   const { colors } = useTheme();
   const found = draft.status === 'found';
-  const zone =
-    found && draft.custody === 'safe_zone' ? safeZoneForBuilding(draft.buildingId) : undefined;
+  const zone = found && draft.custody === 'safe_zone' ? getSafeZone(draft.safeZoneId) : undefined;
   const keptTags = draft.aiTags.filter((t) => t.kept);
   const words = draft.userWords.trim();
-  const place = placeLabel(buildingName(draft.buildingId ?? ''), draft.floor);
+  const place = itemPlaceLabel(draft);
 
   return (
     <Card style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}>

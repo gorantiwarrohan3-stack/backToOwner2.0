@@ -11,9 +11,19 @@ export interface RadioRowProps {
   /** Optional trailing element, e.g. a shield icon. */
   trailing?: ReactNode;
   accent?: string;
+  /** Extra content inside the row under the text, e.g. a "Change desk" link. */
+  footer?: ReactNode;
 }
 
-export function RadioRow({ label, sub, selected, onPress, trailing, accent }: RadioRowProps) {
+export function RadioRow({
+  label,
+  sub,
+  selected,
+  onPress,
+  trailing,
+  accent,
+  footer,
+}: RadioRowProps) {
   const { colors } = useTheme();
   const tone = accent ?? colors.brand.crimson;
   return (
@@ -56,6 +66,7 @@ export function RadioRow({ label, sub, selected, onPress, trailing, accent }: Ra
             {sub}
           </AppText>
         ) : null}
+        {footer}
       </View>
       {trailing}
     </Pressable>

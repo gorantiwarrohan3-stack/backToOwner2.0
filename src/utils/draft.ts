@@ -15,8 +15,9 @@ export function deriveTitle(draft: ReportDraft, category: Category): string {
 
 /** Builds the item to store, or undefined while required fields are missing. */
 export function draftToItem(draft: ReportDraft): ItemDraft | undefined {
-  const { category, buildingId, floor } = draft;
-  if (!category || !buildingId || !floor) return undefined;
+  const { category, buildingId, floor, pin } = draft;
+  if (!category) return undefined;
+  if (pin ? false : !buildingId || !floor) return undefined;
   const found = draft.status === 'found';
   const trimmed = (s: string) => s.trim() || undefined;
   return {
@@ -26,8 +27,9 @@ export function draftToItem(draft: ReportDraft): ItemDraft | undefined {
     photoUri: draft.photoUri,
     aiTags: draft.aiTags.map((t) => ({ ...t })),
     userWords: trimmed(draft.userWords),
-    buildingId,
-    floor,
+    buildingId: pin ? undefined : buildingId,
+    pin,
+    floor: pin ? undefined : floor,
     placeNote: trimmed(draft.placeNote),
     custody: found ? draft.custody : 'with_finder',
     safeZoneId: found && draft.custody === 'safe_zone' ? draft.safeZoneId : undefined,
@@ -46,6 +48,7 @@ export function isDraftDirty(draft: ReportDraft): boolean {
     draft.aiTags.length > 0 ||
     !!draft.userWords.trim() ||
     !!draft.buildingId ||
+    !!draft.pin ||
     !!draft.placeNote.trim() ||
     !!draft.ownerCheckQuestion.trim() ||
     !!draft.knownDetail.trim() ||

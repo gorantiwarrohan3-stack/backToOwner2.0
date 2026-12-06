@@ -16,8 +16,11 @@ export interface Item {
   photoUri?: string;
   aiTags: AiTag[];
   userWords?: string;
-  buildingId: string;
-  floor: string;
+  /** Set for campus buildings. A custom pin has no building. */
+  buildingId?: string;
+  /** Exact spot dropped on the map (internal only, never shown). */
+  pin?: { latitude: number; longitude: number };
+  floor?: string;
   placeNote?: string;
   custody: 'with_finder' | 'safe_zone' | 'left_in_place';
   safeZoneId?: string;
@@ -92,10 +95,15 @@ export interface ReportDraft {
   userWords: string;
   buildingId?: string;
   locationFromGps: boolean;
+  /** Spot dropped on the map (internal only, never shown). */
+  pin?: { latitude: number; longitude: number };
   floor?: string;
   placeNote: string;
   custody: Item['custody'];
+  /** The desk to hand over to. Derived (see `withSafeZone`); only set when custody is 'safe_zone'. */
   safeZoneId?: string;
+  /** A desk the user chose by hand via "Change desk"; survives building changes. */
+  pickedSafeZoneId?: string;
   blurPhoto: boolean;
   ownerCheckQuestion: string;
   knownDetail: string;

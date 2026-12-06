@@ -39,9 +39,17 @@ export function snapToNearestBuilding(
   return best;
 }
 
+/** Walking speed used for estimates (PRD T2-5): about 80 m per minute. */
+export const WALK_METERS_PER_MIN = 80;
+
+/** Whole minutes to walk a straight-line distance, never less than 1. */
+export function walkMinutes(meters: number): number {
+  return Math.max(1, Math.round(meters / WALK_METERS_PER_MIN));
+}
+
 /** The building's own Safe Zone if it has one, otherwise the closest Safe Zone. */
 export function nearestSafeZone(
-  building: Building,
+  building: Coords & { safeZoneId?: string },
   safeZones: readonly SafeZone[],
 ): SafeZone | undefined {
   const own = safeZones.find((z) => z.id === building.safeZoneId);

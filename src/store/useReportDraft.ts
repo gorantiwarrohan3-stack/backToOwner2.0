@@ -1,15 +1,10 @@
 import { create } from 'zustand';
-import { BUILDINGS, SAFE_ZONES } from '@/data/campus';
-import { nearestSafeZone } from '@/utils/geo';
+import { BUILDINGS } from '@/data/campus';
+import { withSafeZone } from '@/utils/safeZone';
 import type { Category, ItemStatus, ReportDraft } from '@/types';
 
 // The store imports campus data directly (not the repository) to avoid an import cycle.
 const getBuilding = (id?: string) => BUILDINGS.find((b) => b.id === id);
-function safeZoneForBuilding(id?: string) {
-  const b = getBuilding(id);
-  return b ? nearestSafeZone(b, SAFE_ZONES) : undefined;
-}
-
 function emptyDraft(status: ItemStatus): ReportDraft {
   return {
     status,
@@ -39,13 +34,17 @@ interface ReportDraftState {
   /** Choosing by hand removes the "AI" label. */
   setCategory: (category: Category) => void;
   setBuilding: (buildingId: string, fromGps: boolean) => void;
+  /** Drops a custom pin. A pin has no building and no floor. */
+  setPin: (pin: { latitude: number; longitude: number }) => void;
   setCustody: (custody: ReportDraft['custody']) => void;
+  /** Picks a specific desk and selects the Safe Zone option. */
+  setSafeZone: (safeZoneId: string) => void;
 }
 
 export const useReportDraft = create<ReportDraftState>((set) => ({
   draft: emptyDraft('found'),
   start: (status) => set({ draft: emptyDraft(status) }),
-  patch: (patch) => set((s) => ({ draft: { ...s.draft, ...patch } })),
+  patch: (patch) => set((s) => ({ draft: withSafeZone({ ...s.draft, ...patch }) })),
   reset: () => set({ draft: emptyDraft('found') }),
 
   setPhoto: (uri) =>
@@ -93,26 +92,28 @@ export const useReportDraft = create<ReportDraftState>((set) => ({
       },
     })),
   setBuilding: (buildingId, fromGps) =>
-    set((s) => {
-      const zone = safeZoneForBuilding(buildingId);
-      const custodyIsDesk = s.draft.custody === 'safe_zone';
-      return {
-        draft: {
-          ...s.draft,
-          buildingId,
-          locationFromGps: fromGps,
-          floor: getBuilding(buildingId)?.floors[0],
-          safeZoneId: custodyIsDesk ? zone?.id : s.draft.safeZoneId,
-        },
-      };
-    }),
-  setCustody: (custody) =>
     set((s) => ({
-      draft: {
+      draft: withSafeZone({
         ...s.draft,
-        custody,
-        safeZoneId:
-          custody === 'safe_zone' ? safeZoneForBuilding(s.draft.buildingId)?.id : undefined,
-      },
+        buildingId,
+        pin: undefined,
+        locationFromGps: fromGps,
+        floor: getBuilding(buildingId)?.floors[0],
+      }),
     })),
+  setPin: (pin) =>
+    set((s) => ({
+      draft: withSafeZone({
+        ...s.draft,
+        pin,
+        buildingId: undefined,
+        floor: undefined,
+        locationFromGps: false,
+      }),
+    })),
+  setSafeZone: (safeZoneId) =>
+    set((s) => ({
+      draft: withSafeZone({ ...s.draft, custody: 'safe_zone', pickedSafeZoneId: safeZoneId }),
+    })),
+  setCustody: (custody) => set((s) => ({ draft: withSafeZone({ ...s.draft, custody }) })),
 }));

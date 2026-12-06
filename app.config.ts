@@ -1,6 +1,8 @@
 import type { ExpoConfig } from 'expo/config';
 
-// TODO(phase 3): inject GOOGLE_MAPS_API_KEY into android.config.googleMaps.apiKey
+const mapsKey = process.env.GOOGLE_MAPS_API_KEY?.trim();
+const hasMapsKey = !!mapsKey && mapsKey !== 'your_key_here';
+
 const config: ExpoConfig = {
   name: 'BackToOwner',
   slug: 'backtoowner',
@@ -12,12 +14,14 @@ const config: ExpoConfig = {
   android: {
     package: 'edu.wpi.backtoowner',
     predictiveBackGestureEnabled: false,
+    ...(hasMapsKey ? { config: { googleMaps: { apiKey: mapsKey } } } : {}),
     adaptiveIcon: {
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
   },
+  extra: { hasMapsKey },
   plugins: [
     'expo-router',
     'expo-font',

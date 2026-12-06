@@ -28,6 +28,10 @@ export const sizes = {
   shutter: 58,
   stepBarHeight: 4,
   dashedBorder: 1.5,
+  /** Pin diameter on the T1-4 mini map. */
+  miniPin: 22,
+  /** Pin diameter inside the Map tab legend. */
+  legendPin: 22,
 } as const;
 
 /** Breakpoints in dp (PRD section 10). */

@@ -9,8 +9,15 @@ import type {
   Match,
   MatchCheckResult,
 } from '@/types';
-import { snapToNearestBuilding, nearestSafeZone, type Coords } from '@/utils/geo';
-import { BUILDINGS, SAFE_ZONES, type Building, type SafeZone } from './campus';
+import { placeLabel } from '@/utils/place';
+import {
+  distanceMeters,
+  snapToNearestBuilding,
+  nearestSafeZone,
+  walkMinutes,
+  type Coords,
+} from '@/utils/geo';
+import { BUILDINGS, DEFAULT_REGION, SAFE_ZONES, type Building, type SafeZone } from './campus';
 import { mockRepository } from './mockRepository';
 
 /**
@@ -59,6 +66,12 @@ export function listBuildings(): readonly Building[] {
   return BUILDINGS;
 }
 
+export function listSafeZones(): readonly SafeZone[] {
+  return SAFE_ZONES;
+}
+
+export { DEFAULT_REGION };
+
 export function getBuilding(id: string | undefined): Building | undefined {
   return BUILDINGS.find((b) => b.id === id);
 }
@@ -72,6 +85,42 @@ export function safeZoneForBuilding(buildingId: string | undefined): SafeZone | 
   const b = getBuilding(buildingId);
   return b ? nearestSafeZone(b, SAFE_ZONES) : undefined;
 }
+
+/** Safe Zone for a building, or the closest one to a custom pin. */
+export function safeZoneForLocation(loc: {
+  buildingId?: string;
+  pin?: Coords;
+}): SafeZone | undefined {
+  if (loc.buildingId) return safeZoneForBuilding(loc.buildingId);
+  return loc.pin ? nearestSafeZone(loc.pin, SAFE_ZONES) : undefined;
+}
+
+export interface SafeZoneChoice {
+  zone: SafeZone;
+  /** Approximate walk from the building or pin, from straight-line distance. */
+  minutes: number;
+}
+
+/** All Safe Zones, nearest first, with walking minutes from the given location. */
+export function safeZoneChoices(loc: { buildingId?: string; pin?: Coords }): SafeZoneChoice[] {
+  const from = getBuilding(loc.buildingId) ?? loc.pin;
+  const list = SAFE_ZONES.map((zone) => ({
+    zone,
+    meters: from ? distanceMeters(from, zone) : 0,
+  }));
+  return list
+    .sort((a, b) => a.meters - b.meters)
+    .map(({ zone, meters }) => ({ zone, minutes: walkMinutes(meters) }));
+}
+
+/** "Gordon Library · 2nd fl", or "Pinned location" for a custom pin (no building name). */
+export function itemPlaceLabel(loc: { buildingId?: string; floor?: string; pin?: Coords }): string {
+  const name = buildingName(loc.buildingId ?? '');
+  if (name) return placeLabel(name, loc.floor);
+  return loc.pin ? PINNED_LOCATION : '';
+}
+
+export const PINNED_LOCATION = 'Pinned location';
 
 /** Snaps a GPS fix to the nearest campus building within 150 m, or null. */
 export function detectBuilding(coords: Coords): Building | null {

@@ -3,31 +3,41 @@ import { useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 
-export type PinKind = 'found' | 'lost' | 'safezone';
+/** `building` is the neutral campus pin used by the T1-4 mini map. */
+export type PinKind = 'found' | 'lost' | 'safezone' | 'building' | 'drop';
 
 export interface PinMarkerProps {
   kind: PinKind;
   /** Number of items grouped at this building (badge shown when > 1). */
   count?: number;
   highlighted?: boolean;
+  /** Pin diameter in dp. */
+  size?: number;
+  /** Spoken name, e.g. the building. Never coordinates. */
+  label?: string;
 }
 
-const SIZE = 34;
+const KIND_NAME: Record<PinKind, string> = {
+  found: 'Found',
+  lost: 'Lost',
+  safezone: 'Safe Zone',
+  building: 'Building',
+  drop: 'Dropped',
+};
 
 /** Shapes differ so pins read in grayscale: filled teardrop + check, hollow ring, shield. */
-export function PinMarker({ kind, count, highlighted }: PinMarkerProps) {
+export function PinMarker({ kind, count, highlighted, size = 34, label }: PinMarkerProps) {
   const { colors } = useTheme();
   const { brand } = colors;
   const scale = highlighted ? 1.25 : 1;
+  const circle = { width: size, height: size, borderRadius: size / 2 } as const;
 
   let body;
   if (kind === 'found') {
     body = (
       <View
         style={{
-          width: SIZE,
-          height: SIZE,
-          borderRadius: SIZE / 2,
+          ...circle,
           borderBottomRightRadius: 0,
           backgroundColor: brand.found,
           transform: [{ rotate: '45deg' }],
@@ -38,7 +48,7 @@ export function PinMarker({ kind, count, highlighted }: PinMarkerProps) {
         }}
       >
         <View style={{ transform: [{ rotate: '-45deg' }] }}>
-          <Icon name="check" size={16} color={colors.white} />
+          <Icon name="check" size={size * 0.47} color={colors.white} />
         </View>
       </View>
     );
@@ -46,22 +56,18 @@ export function PinMarker({ kind, count, highlighted }: PinMarkerProps) {
     body = (
       <View
         style={{
-          width: SIZE,
-          height: SIZE,
-          borderRadius: SIZE / 2,
-          borderWidth: 5,
+          ...circle,
+          borderWidth: Math.max(3, size * 0.15),
           borderColor: brand.lost,
           backgroundColor: colors.surface,
         }}
       />
     );
-  } else {
+  } else if (kind === 'safezone') {
     body = (
       <View
         style={{
-          width: SIZE,
-          height: SIZE,
-          borderRadius: SIZE / 2,
+          ...circle,
           backgroundColor: brand.safeZone,
           alignItems: 'center',
           justifyContent: 'center',
@@ -69,24 +75,60 @@ export function PinMarker({ kind, count, highlighted }: PinMarkerProps) {
           borderColor: colors.white,
         }}
       >
-        <Icon name="shield" size={18} color={colors.white} />
+        <Icon name="shield" size={size * 0.53} color={colors.white} />
+      </View>
+    );
+  } else if (kind === 'drop') {
+    body = (
+      <View
+        style={{
+          ...circle,
+          borderBottomLeftRadius: 0,
+          backgroundColor: brand.crimson,
+          transform: [{ rotate: '-45deg' }],
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: 2,
+          borderColor: colors.white,
+        }}
+      >
+        <View style={{ transform: [{ rotate: '45deg' }] }}>
+          <Icon name="flag" size={size * 0.47} color={colors.onBrand} />
+        </View>
+      </View>
+    );
+  } else {
+    body = (
+      <View
+        style={{
+          ...circle,
+          backgroundColor: highlighted ? brand.crimson : colors.surface,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: highlighted ? 3 : 2,
+          borderColor: highlighted ? colors.white : colors.chipOffBorder,
+        }}
+      >
+        <Icon name="map-pin" size={size * 0.5} color={highlighted ? colors.onBrand : colors.text} />
       </View>
     );
   }
 
+  const name = label ?? KIND_NAME[kind];
   return (
     <View
       accessible
-      accessibilityLabel={`${kind === 'safezone' ? 'Safe Zone' : kind} pin${count && count > 1 ? `, ${count} items` : ''}`}
-      style={{ transform: [{ scale }], padding: 6 }}
+      accessibilityLabel={`${label ? `${label}, ` : ''}${KIND_NAME[kind]} pin${count && count > 1 ? `, ${count} items` : ''}`}
+      style={{ transform: [{ scale }], padding: 10 }}
+      testID={`pin-${kind}-${name}`}
     >
       {body}
       {count && count > 1 ? (
         <View
           style={{
             position: 'absolute',
-            top: 0,
-            right: 0,
+            top: 4,
+            right: 4,
             minWidth: 18,
             height: 18,
             borderRadius: 9,

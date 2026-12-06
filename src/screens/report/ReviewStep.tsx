@@ -25,7 +25,8 @@ export function ReviewStep({ status }: { status: ItemStatus }) {
   // Opened without a finished draft (e.g. after a reset): send the user to the start once.
   useEffect(() => {
     const d = useReportDraft.getState().draft;
-    if (!d.buildingId || !d.category) router.replace(reportPath(status, 'photo') as never);
+    if ((!d.buildingId && !d.pin) || !d.category)
+      router.replace(reportPath(status, 'photo') as never);
   }, [status]);
 
   const onPost = async () => {

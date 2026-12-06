@@ -4,19 +4,18 @@ import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState, HomeHeader, ItemRow, ReportActionBar, TopBar, useToast } from '@/components';
 import { useItemList, useMatchList } from '@/data/hooks';
-import { buildingName } from '@/data/repository';
+import { itemPlaceLabel } from '@/data/repository';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useHomeFilters } from '@/hooks/useHomeFilters';
 import { sizes, spacing, useTheme } from '@/theme';
 import type { Item } from '@/types';
-import { placeLabel } from '@/utils/place';
 import { relativeTime } from '@/utils/time';
 
 const HERO_FOUND_ID = 'found-airpods';
 
 function subtitleFor(item: Item): string {
-  const place = placeLabel(buildingName(item.buildingId), item.floor);
+  const place = itemPlaceLabel(item);
   return `${place} · ${relativeTime(item.createdAt)}`;
 }
 

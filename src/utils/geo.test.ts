@@ -1,5 +1,5 @@
 import type { Building } from '@/data/campus';
-import { distanceMeters, snapToNearestBuilding } from './geo';
+import { distanceMeters, snapToNearestBuilding, walkMinutes } from './geo';
 
 const base = { floors: ['1st'] };
 const A: Building = { ...base, id: 'a', name: 'A', latitude: 42.2745, longitude: -71.8065 };
@@ -44,5 +44,12 @@ describe('snapToNearestBuilding', () => {
   it('returns null for an empty list or a faraway point', () => {
     expect(snapToNearestBuilding(A, [])).toBeNull();
     expect(snapToNearestBuilding({ latitude: 0, longitude: 0 }, BUILDINGS)).toBeNull();
+  });
+});
+
+describe('walkMinutes', () => {
+  it('uses 80 m per minute and never returns less than 1', () => {
+    expect(walkMinutes(10)).toBe(1);
+    expect(walkMinutes(400)).toBe(5);
   });
 });

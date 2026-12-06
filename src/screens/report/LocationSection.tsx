@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { AppText, Chip, FieldRow, InfoBox, PickerSheet } from '@/components';
-import { getBuilding, listBuildings } from '@/data/repository';
+import { PINNED_LOCATION, getBuilding, listBuildings } from '@/data/repository';
 import type { DetectStatus } from '@/hooks/useDetectBuilding';
 import { useReportDraft } from '@/store/useReportDraft';
 import { spacing } from '@/theme';
@@ -18,9 +18,11 @@ export function LocationSection({ status }: { status: DetectStatus }) {
     status === 'denied' || status === 'unavailable' || status === 'outside-campus';
   const rowLabel = building
     ? `${building.name}${draft.locationFromGps ? ' (from GPS)' : ''}`
-    : status === 'detecting'
-      ? 'Finding your building…'
-      : 'Choose a building';
+    : draft.pin
+      ? PINNED_LOCATION
+      : status === 'detecting'
+        ? 'Finding your building…'
+        : 'Choose a building';
 
   return (
     <>
@@ -35,7 +37,7 @@ export function LocationSection({ status }: { status: DetectStatus }) {
           We use your location only to fill in the building name.
         </AppText>
       ) : null}
-      {!building && locationOff ? (
+      {!building && !draft.pin && locationOff ? (
         <InfoBox icon="info">Turn on location to auto-fill this, or pick a building.</InfoBox>
       ) : null}
 

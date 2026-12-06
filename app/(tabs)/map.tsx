@@ -1,12 +1,3 @@
-import { PlaceholderScreen } from '@/components';
+import { MapScreen } from '@/screens/map/MapScreen';
 
-export default function MapScreen() {
-  return (
-    <PlaceholderScreen
-      topBar={{ title: 'Map' }}
-      icon="map"
-      title="Map"
-      message="Google Maps arrives in Phase 3."
-    />
-  );
-}
+export default MapScreen;

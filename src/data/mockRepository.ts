@@ -28,7 +28,7 @@ export function generatePickupCode(): string {
   return code;
 }
 
-function buildingName(id: string): string {
+function buildingName(id: string | undefined): string {
   return BUILDINGS.find((b) => b.id === id)?.name ?? '';
 }
 
