@@ -1,19 +1,24 @@
-import { router } from 'expo-router';
 import {
+  ActivePickupCard,
   AppText,
-  Button,
   Card,
+  ListRow,
   ScreenContainer,
   SegmentedControl,
+  Switch,
   TopBar,
   useToast,
 } from '@/components';
 import { useMatchList } from '@/data/hooks';
-import { repository } from '@/data/repository';
+import { getSafeZone } from '@/data/repository';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
+import { useNow } from '@/hooks/useNow';
+import { MyPostsSection } from '@/screens/profile/MyPostsSection';
+import { ProfileHeader } from '@/screens/profile/ProfileHeader';
 import { useSettings } from '@/store/useSettings';
 import type { ThemeMode } from '@/theme';
-import { spacing } from '@/theme';
+import { activePickupMatch } from '@/utils/match';
+import { pickupCardState } from '@/utils/pickup';
 
 const MODES: { value: ThemeMode; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -21,48 +26,57 @@ const MODES: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: 'System' },
 ];
 
+const NOT_AVAILABLE = 'Not available in this prototype';
+
 export default function ProfileScreen() {
   const themeMode = useSettings((s) => s.themeMode);
   const setThemeMode = useSettings((s) => s.setThemeMode);
+  const alertMatches = useSettings((s) => s.alertMatches);
+  const setAlertMatches = useSettings((s) => s.setAlertMatches);
+  const quietHours = useSettings((s) => s.quietHours);
+  const setQuietHours = useSettings((s) => s.setQuietHours);
   const go = useAppNavigation();
   const toast = useToast();
+  const now = useNow();
   const { data: matches } = useMatchList();
 
-  const openPossible = () => {
-    const possible = matches?.find((m) => m.strength === 'possible');
-    go('match', possible?.id);
-  };
-
-  const reset = async () => {
-    await repository.resetDemo();
-    toast.show('Demo data reset');
-  };
+  const pickup = activePickupMatch(matches);
+  const desk = getSafeZone(pickup?.pickup?.safeZoneId);
 
   return (
     <ScreenContainer scroll>
       <TopBar title="Profile" />
+      <ProfileHeader />
+      {pickup?.pickup && desk ? (
+        <ActivePickupCard
+          deskName={desk.name}
+          {...pickupCardState(pickup.pickup.timeISO, now)}
+          onShowCode={() => go('matchPickupSet', pickup.id)}
+        />
+      ) : null}
+      <MyPostsSection />
       <Card>
-        <AppText variant="label" muted>
+        <AppText variant="label" muted accessibilityRole="header">
+          Notifications
+        </AppText>
+        <Switch
+          label="Alert me for Possible or stronger matches"
+          value={alertMatches}
+          onValueChange={setAlertMatches}
+        />
+        <Switch label="Quiet hours" value={quietHours} onValueChange={setQuietHours} />
+      </Card>
+      <Card>
+        <AppText variant="label" muted accessibilityRole="header">
           Appearance
         </AppText>
         <SegmentedControl options={MODES} value={themeMode} onChange={setThemeMode} />
-        <AppText variant="caption" muted>
-          Full Profile arrives in Phase 5.
-        </AppText>
       </Card>
-      <Card style={{ gap: spacing.sm }}>
-        <AppText variant="label" muted>
-          Test tools (temporary, replaced by Demo tools in Phase 5)
-        </AppText>
-        <Button label="Simulate match alert" variant="outline" onPress={() => go('matchAlert')} />
-        <Button label="Open Possible match (test)" variant="outline" onPress={openPossible} />
-        <Button label="Reset demo data" variant="outline" onPress={reset} />
+      <Card>
+        <ListRow label="Demo tools" icon="tool" onPress={() => go('demo')} />
+        <ListRow label="Help" icon="help-circle" onPress={() => toast.show(NOT_AVAILABLE)} />
+        <ListRow label="About" icon="info" onPress={() => toast.show(NOT_AVAILABLE)} />
       </Card>
-      <Button
-        label="Component showcase (dev)"
-        variant="outline"
-        onPress={() => router.push('/dev-components')}
-      />
     </ScreenContainer>
   );
 }

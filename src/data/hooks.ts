@@ -109,3 +109,9 @@ export function useMessages(matchId: string | undefined): Query<ChatMessage[]> {
   );
   return useRepoQuery(fetcher);
 }
+
+/** The signed-in user's own posts, newest first, including closed ones ("Returned"). */
+export function useMyPosts(): Query<Item[]> {
+  const fetcher = useCallback(() => repository.listItems({ mine: true, includeClosed: true }), []);
+  return useRepoQuery(fetcher);
+}

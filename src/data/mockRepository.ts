@@ -3,8 +3,10 @@ import { useClaimDraft } from '@/store/useClaimDraft';
 import { useItems } from '@/store/useItems';
 import { useMatches } from '@/store/useMatches';
 import { useReportDraft } from '@/store/useReportDraft';
-import type { AiTag, Category, ChatMessage, ChatThread, Item, ItemFilter } from '@/types';
-import { ownerCheckOutcome } from '@/utils/match';
+import { clearPrefsStorage, useSettings } from '@/store/useSettings';
+import type { AiTag, Category, ChatMessage, Item, ItemFilter } from '@/types';
+import { matchesEndedByClose, ownerCheckOutcome, pickupBlocksClose } from '@/utils/match';
+import { buildThreads } from '@/utils/threads';
 import { generatePickupCode } from '@/utils/pickup';
 import { BUILDINGS, SAFE_ZONES } from './campus';
 import { HERO_MATCH_ID } from './seed';
@@ -70,6 +72,7 @@ function applyFilter(items: Item[], filter: ItemFilter = {}): Item[] {
   const query = filter.query?.trim().toLowerCase() ?? '';
   return items
     .filter((i) => filter.includeClosed || !i.closed)
+    .filter((i) => !filter.mine || i.mine)
     .filter((i) => !filter.status || filter.status === 'all' || i.status === filter.status)
     .filter((i) => !filter.categories?.length || filter.categories.includes(i.category))
     .filter(
@@ -92,13 +95,15 @@ const GENERIC_TAGS: Record<Category, string[]> = {
   Other: ['Object'],
 };
 
+const WRONG_TAG = 'Soap';
+
 const DEMO_TAGS: AiTag[] = [
   { label: 'Earbuds', kept: true },
   { label: 'White', kept: true },
   { label: 'Charging case', kept: true },
   // Deliberately wrong: tests whether users catch AI errors.
   { label: 'Headphones', kept: false },
-  { label: 'Soap', kept: false },
+  { label: WRONG_TAG, kept: false },
 ];
 
 const listeners = new Set<() => void>();
@@ -129,7 +134,14 @@ export const mockRepository: Repository = {
   },
 
   async closeItem(id) {
+    const { matches } = useMatches.getState();
+    // A set pickup must finish first: the item stays open and the match untouched.
+    if (pickupBlocksClose(id, matches)) return;
     useItems.getState().update(id, { closed: true });
+    // Live matches on this item end too, so the banner, bell dot and chat clear.
+    for (const m of matchesEndedByClose(id, matches)) {
+      useMatches.getState().update(m.id, { status: 'dismissed' });
+    }
   },
 
   async listMatches() {
@@ -198,23 +210,7 @@ export const mockRepository: Repository = {
 
   async listThreads() {
     const { messages, unread } = useChat.getState();
-    const { matches } = useMatches.getState();
-    const { items } = useItems.getState();
-    const threads: ChatThread[] = [];
-    for (const match of matches) {
-      const thread = messages.filter((m) => m.matchId === match.id);
-      const last = thread[thread.length - 1];
-      if (!last) continue;
-      const title = items.find((i) => i.id === match.foundItemId)?.title ?? 'Item';
-      threads.push({
-        matchId: match.id,
-        itemTitle: title,
-        lastMessage: last.text,
-        lastAt: last.at,
-        unread: !!unread[match.id],
-      });
-    }
-    return threads.sort((a, b) => b.lastAt - a.lastAt);
+    return buildThreads(useMatches.getState().matches, useItems.getState().items, messages, unread);
   },
 
   async listMessages(matchId) {
@@ -253,7 +249,10 @@ export const mockRepository: Repository = {
     if (category && category !== 'Electronics') {
       return GENERIC_TAGS[category].map((label) => ({ label, kept: true }));
     }
-    return DEMO_TAGS.map((t) => ({ ...t }));
+    const hideMistakes = useSettings.getState().hideAiMistakes;
+    return DEMO_TAGS.filter((t) => !(hideMistakes && t.label === WRONG_TAG)).map((t) => ({
+      ...t,
+    }));
   },
 
   async runMatchCheck() {
@@ -270,12 +269,14 @@ export const mockRepository: Repository = {
     useChat.getState().reset();
     useReportDraft.getState().reset();
     useClaimDraft.getState().reset();
+    useSettings.getState().resetPrefs();
     // After the resets above, so their own writes cannot repopulate the cleared keys.
     // Theme is stored separately and stays.
     await Promise.all([
       useItems.persist.clearStorage(),
       useMatches.persist.clearStorage(),
       useChat.persist.clearStorage(),
+      clearPrefsStorage(),
     ]);
   },
 

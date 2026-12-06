@@ -14,6 +14,8 @@ export interface ItemRowProps {
   /** Optional place description, shown under the subtitle. */
   note?: string;
   photoUri?: string;
+  /** Closed posts: shown as a tag (e.g. "Returned") next to FOUND/LOST. */
+  closedLabel?: string;
   onPress?: () => void;
 }
 
@@ -24,6 +26,7 @@ export function ItemRow({
   subtitle,
   note,
   photoUri,
+  closedLabel,
   onPress,
 }: ItemRowProps) {
   const { colors } = useTheme();
@@ -31,7 +34,7 @@ export function ItemRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${status === 'found' ? 'Found' : 'Lost'}: ${title}. ${subtitle}${note ? `. ${note}` : ''}`}
+      accessibilityLabel={`${status === 'found' ? 'Found' : 'Lost'}: ${title}. ${subtitle}${note ? `. ${note}` : ''}${closedLabel ? `. ${closedLabel}` : ''}`}
       style={({ pressed }) => [
         {
           flexDirection: 'row',
@@ -49,7 +52,14 @@ export function ItemRow({
     >
       <ItemThumb category={category} photoUri={photoUri} />
       <View style={{ flex: 1, gap: 2 }}>
-        <StatusTag status={status} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <StatusTag status={status} />
+          {closedLabel ? (
+            <AppText variant="label" muted>
+              {closedLabel}
+            </AppText>
+          ) : null}
+        </View>
         <AppText variant="heading">{title}</AppText>
         <AppText variant="caption" muted>
           {subtitle}

@@ -57,6 +57,9 @@ export default function RootLayout() {
               <Stack.Screen name="report-choice" options={{ presentation: 'modal' }} />
               <Stack.Screen name="report" options={{ presentation: 'card' }} />
               <Stack.Screen name="match" options={{ presentation: 'card' }} />
+              <Stack.Screen name="item" options={{ presentation: 'card' }} />
+              <Stack.Screen name="menu" />
+              <Stack.Screen name="demo" />
               <Stack.Screen name="dev-components" />
             </Stack>
           </ToastProvider>

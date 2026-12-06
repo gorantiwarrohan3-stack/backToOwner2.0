@@ -16,6 +16,7 @@ import {
 import { useMatchDetail, useMessages } from '@/data/hooks';
 import { repository } from '@/data/repository';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
+import { ChatPickupCard } from './ChatPickupCard';
 import { useMatchId } from '@/screens/match/MatchScaffold';
 import { radius, sizes, spacing, typography, useTheme } from '@/theme';
 import { ownerCheckCaption } from '@/utils/match';
@@ -84,7 +85,7 @@ export function ChatScreen() {
           right={
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Pressable
-                onPress={() => toast.show('Not available in this prototype')}
+                onPress={() => go('menu')}
                 accessibilityRole="button"
                 accessibilityLabel="More options"
                 hitSlop={8}
@@ -101,6 +102,7 @@ export function ChatScreen() {
             </View>
           }
         />
+        <ChatPickupCard match={detail?.match} />
         <LockBar>🔒 Chat stays in the app. No phone numbers needed.</LockBar>
 
         <FlatList

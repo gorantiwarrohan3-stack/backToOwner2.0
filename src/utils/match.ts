@@ -57,3 +57,23 @@ export function activePickupMatch(matches: Match[] | undefined): Match | undefin
       (a, b) => new Date(a.pickup!.timeISO).getTime() - new Date(b.pickup!.timeISO).getTime(),
     )[0];
 }
+
+/** Statuses where closing a post also ends the match. */
+const ENDABLE: Match['status'][] = ['new', 'verifying', 'chatting'];
+
+/** Matches that reference this item as either report. */
+function matchesOf(itemId: string, matches: readonly Match[] | undefined): Match[] {
+  return (matches ?? []).filter((m) => m.lostItemId === itemId || m.foundItemId === itemId);
+}
+
+/** Matches that closing this item dismisses (new, verifying or chatting). */
+export function matchesEndedByClose(itemId: string, matches: readonly Match[] | undefined) {
+  return matchesOf(itemId, matches).filter((m) => ENDABLE.includes(m.status));
+}
+
+/** True while a pickup is set for a match on this item: "Close post" is off until it ends. */
+export function pickupBlocksClose(itemId: string, matches: readonly Match[] | undefined): boolean {
+  return matchesOf(itemId, matches).some((m) => m.status === 'pickup_set');
+}
+
+export const FINISH_PICKUP_HINT = 'Finish your pickup first';

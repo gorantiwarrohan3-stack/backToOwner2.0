@@ -126,14 +126,39 @@ describe('persisted demo state', () => {
     expect(store().has(DEMO_KEYS.matches)).toBe(true);
 
     store().set('backtoowner.themeMode', 'dark');
+    const { useSettings, PREFS_KEY } = require('@/store/useSettings'); // eslint-disable-line @typescript-eslint/no-require-imports
+    useSettings.getState().setQuietHours(true);
+    useSettings.getState().setHideAiMistakes(true);
+    await flush();
+    expect(store().has(PREFS_KEY)).toBe(true);
+
     await repo.resetDemo();
     await flush();
     for (const key of Object.values(DEMO_KEYS)) expect(store().has(key)).toBe(false);
+    expect(store().has(PREFS_KEY)).toBe(false);
+    expect(useSettings.getState().quietHours).toBe(false);
+    expect(useSettings.getState().hideAiMistakes).toBe(false);
+    expect(useSettings.getState().alertMatches).toBe(true);
     expect(store().get('backtoowner.themeMode')).toBe('dark');
 
     const second = await restart();
     expect((await second.repo.repository.getMatch(HERO))?.status).toBe('new');
     expect((await second.repo.repository.getMatch(HERO))?.pickup).toBeUndefined();
+  });
+
+  it('notification toggles persist across a restart', async () => {
+    const first = await restart();
+    void first;
+    const { useSettings } = require('@/store/useSettings'); // eslint-disable-line @typescript-eslint/no-require-imports
+    useSettings.getState().setAlertMatches(false);
+    useSettings.getState().setQuietHours(true);
+    await flush();
+
+    jest.resetModules();
+    const again = require('@/store/useSettings'); // eslint-disable-line @typescript-eslint/no-require-imports
+    await again.useSettings.getState().hydrate();
+    expect(again.useSettings.getState().alertMatches).toBe(false);
+    expect(again.useSettings.getState().quietHours).toBe(true);
   });
 
   it.each([

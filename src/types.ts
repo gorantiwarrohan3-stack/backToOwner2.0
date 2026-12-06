@@ -81,6 +81,8 @@ export interface ItemFilter {
   categories?: Category[];
   query?: string;
   includeClosed?: boolean;
+  /** Only the signed-in user's own posts. */
+  mine?: boolean;
 }
 
 export interface MatchCheckResult {

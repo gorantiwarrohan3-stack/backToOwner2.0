@@ -41,3 +41,6 @@ export * from './ConfirmSheet';
 export * from './AiTagPill';
 export * from './HomeButton';
 export * from './ActivePickupCard';
+export * from './Avatar';
+export * from './ListRow';
+export * from './ThreadRow';

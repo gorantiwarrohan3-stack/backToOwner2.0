@@ -39,7 +39,9 @@ export function AiTagsCard({ tags, loading, onToggle }: AiTagsCardProps) {
         </View>
       )}
       <AppText variant="caption" muted>
-        {'Tap to keep or drop. AI can be wrong — "Soap" is not this item.'}
+        {tags.some((t) => t.label === 'Soap')
+          ? 'Tap to keep or drop. AI can be wrong — "Soap" is not this item.'
+          : 'Tap to keep or drop. AI can be wrong.'}
       </AppText>
     </Card>
   );

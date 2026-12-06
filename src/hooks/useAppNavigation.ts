@@ -15,7 +15,7 @@ interface Target {
 }
 
 /**
- * Targets that later phases will build. Until a route file exists the helper shows a
+ * Navigation targets. Until a route file exists the helper shows a
  * toast instead of pushing an unmatched route. Flip `built` to true when the route lands.
  */
 const TARGETS = {
@@ -32,8 +32,9 @@ const TARGETS = {
   matchPickupSpot: { path: '/match/pickup-spot', built: true, id: 'query' },
   matchPickupSet: { path: '/match/pickup-set', built: true, id: 'query' },
   matchReunited: { path: '/match/reunited', built: true, id: 'query' },
-  item: { path: '/item', built: false, pending: 'Coming in Phase 5', id: 'segment' },
-  menu: { path: '/menu', built: false, pending: 'Coming in Phase 5', id: 'none' },
+  item: { path: '/item', built: true, id: 'segment' },
+  menu: { path: '/menu', built: true, id: 'none' },
+  demo: { path: '/demo', built: true, id: 'none' },
 } as const satisfies Record<string, Target>;
 
 export type NavTarget = keyof typeof TARGETS;
