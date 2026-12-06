@@ -77,14 +77,17 @@ export function ReviewStep({ status }: { status: ItemStatus }) {
   return (
     <ScreenContainer
       scroll
+      keyboardAvoiding
       footer={<Button label={reportCopy[status].postLabel} loading={loading} onPress={onPost} />}
+      header={
+        <TopBar
+          title="Review & post"
+          leftIcon="arrow-left"
+          onLeftPress={() => router.back()}
+          right={<HomeButton guardReportDraft />}
+        />
+      }
     >
-      <TopBar
-        title="Review & post"
-        leftIcon="arrow-left"
-        onLeftPress={() => router.back()}
-        right={<HomeButton guardReportDraft />}
-      />
       <ReviewSummaryCard
         draft={{ ...draft, status }}
         onEdit={() => router.dismissTo(reportPath(status, 'describe') as never)}

@@ -39,10 +39,10 @@ export function CustodySection() {
         <RadioRow
           label={`Handed to ${zone.name}`}
           sub="Safe Zone — owner picks up there"
-          accent={colors.brand.safeZone}
+          accent={colors.safeZoneText}
           selected={custody === 'safe_zone'}
           onPress={() => setCustody('safe_zone')}
-          trailing={<Icon name="shield" size={18} color={colors.brand.safeZone} />}
+          trailing={<Icon name="shield" size={18} color={colors.safeZoneText} />}
           footer={
             <Pressable
               onPress={() => setPickerOpen(true)}
@@ -51,7 +51,7 @@ export function CustodySection() {
               hitSlop={8}
               style={{ minHeight: sizes.touch, justifyContent: 'center', alignSelf: 'flex-start' }}
             >
-              <AppText variant="body" color={colors.brand.safeZone} weight="Inter_700Bold">
+              <AppText variant="body" color={colors.safeZoneText} weight="Inter_700Bold">
                 Change desk
               </AppText>
             </Pressable>

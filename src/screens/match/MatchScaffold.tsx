@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { HomeButton, ScreenContainer, TopBar } from '@/components';
 
 /** Match id from `/match/[id]` or `?id=`. */
@@ -21,11 +21,11 @@ export interface MatchScaffoldProps {
 /** Top bar, scrolling body, sticky footer and keyboard avoidance shared by the match screens. */
 export function MatchScaffold({ title, children, footer, right, onBack }: MatchScaffoldProps) {
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScreenContainer scroll footer={footer}>
+    <ScreenContainer
+      scroll
+      keyboardAvoiding
+      footer={footer}
+      header={
         <TopBar
           title={title}
           leftIcon="arrow-left"
@@ -37,8 +37,9 @@ export function MatchScaffold({ title, children, footer, right, onBack }: MatchS
             </View>
           }
         />
-        {children}
-      </ScreenContainer>
-    </KeyboardAvoidingView>
+      }
+    >
+      {children}
+    </ScreenContainer>
   );
 }

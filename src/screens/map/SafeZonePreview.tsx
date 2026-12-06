@@ -21,7 +21,7 @@ export function SafeZonePreview({ zone, waiting }: { zone: SafeZone; waiting: nu
             justifyContent: 'center',
           }}
         >
-          <Icon name="shield" size={28} color={colors.brand.safeZone} />
+          <Icon name="shield" size={28} color={colors.safeZoneText} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <AppText variant="heading">{zone.name}</AppText>

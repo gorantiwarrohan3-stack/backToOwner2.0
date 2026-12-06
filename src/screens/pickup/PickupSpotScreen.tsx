@@ -1,7 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import type MapView from 'react-native-maps';
 import {
   AppText,
@@ -52,6 +52,9 @@ export function PickupSpotScreen() {
   const toast = useToast();
   const id = useMatchId();
   const { data: detail, loading } = useMatchDetail(id);
+  // Up to the design height, but never more than a third of a short (landscape) window.
+  const { height: windowHeight } = useWindowDimensions();
+  const mapHeight = Math.min(sizes.pickupMap, Math.max(sizes.pickupMapMin, windowHeight / 3));
   const keyOk = hasMapsKey();
   const { ready, failed, onMapReady } = useMapReady(keyOk);
   const loc = useUserLocation();
@@ -209,6 +212,15 @@ export function PickupSpotScreen() {
 
   return (
     <ScreenContainer
+      scroll
+      header={
+        <TopBar
+          title="Pickup spot"
+          leftIcon="arrow-left"
+          onLeftPress={() => router.back()}
+          right={<HomeButton />}
+        />
+      }
       footer={
         <Button
           label="Confirm pickup"
@@ -219,15 +231,9 @@ export function PickupSpotScreen() {
         />
       }
     >
-      <TopBar
-        title="Pickup spot"
-        leftIcon="arrow-left"
-        onLeftPress={() => router.back()}
-        right={<HomeButton />}
-      />
       <View
         style={{
-          height: sizes.pickupMap,
+          height: mapHeight,
           borderRadius: radius.card,
           overflow: 'hidden',
           backgroundColor: colors.surfaceMuted,
@@ -258,11 +264,7 @@ export function PickupSpotScreen() {
         />
       )}
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ gap: spacing.sm, paddingBottom: spacing.block }}
-        keyboardShouldPersistTaps="handled"
-      >
+      <View style={{ gap: spacing.sm }}>
         <AppText variant="label" muted>
           Where
         </AppText>
@@ -273,8 +275,8 @@ export function PickupSpotScreen() {
               label={z.id === itemZoneId ? `${z.name} · item is here` : z.name}
               sub={`${z.hours} · ${safeZoneWalkMinutes(z, user)} min walk`}
               selected={z.id === zoneId}
-              accent={colors.brand.safeZone}
-              trailing={<Icon name="shield" size={18} color={colors.brand.safeZone} />}
+              accent={colors.safeZoneText}
+              trailing={<Icon name="shield" size={18} color={colors.safeZoneText} />}
               onPress={() => selectZone(z.id)}
             />
           ))}
@@ -309,7 +311,7 @@ export function PickupSpotScreen() {
             }}
           />
         ) : null}
-      </ScrollView>
+      </View>
     </ScreenContainer>
   );
 }

@@ -6,17 +6,18 @@ import { radius, useTheme } from '@/theme';
 export interface CameraViewfinderProps {
   cameraRef: Ref<CameraView>;
   flashOn: boolean;
+  /** Side of the square preview in dp. The caller sizes it to the window and orientation. */
+  size: number;
 }
 
 /** Square live preview with a dashed guide inset 15%. */
-export function CameraViewfinder({ cameraRef, flashOn }: CameraViewfinderProps) {
+export function CameraViewfinder({ cameraRef, flashOn, size }: CameraViewfinderProps) {
   const { colors } = useTheme();
   return (
     <View
       style={{
-        width: '100%',
-        aspectRatio: 1,
-        maxHeight: '60%',
+        width: size,
+        height: size,
         alignSelf: 'center',
         borderRadius: radius.card,
         overflow: 'hidden',

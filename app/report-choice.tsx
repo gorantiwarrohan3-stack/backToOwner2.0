@@ -6,13 +6,17 @@ import { spacing } from '@/theme';
 export default function ReportChoiceScreen() {
   const go = useAppNavigation();
   return (
-    <ScreenContainer scroll>
-      <TopBar
-        title="Report an item"
-        leftIcon="x"
-        leftLabel="Close"
-        onLeftPress={() => router.back()}
-      />
+    <ScreenContainer
+      scroll
+      header={
+        <TopBar
+          title="Report an item"
+          leftIcon="x"
+          leftLabel="Close"
+          onLeftPress={() => router.back()}
+        />
+      }
+    >
       <AppText variant="display" style={{ paddingTop: spacing.lg }}>
         What happened?
       </AppText>

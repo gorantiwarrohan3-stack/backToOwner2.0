@@ -28,8 +28,8 @@ export function ProfileHeader() {
             backgroundColor: colors.tints.found,
           }}
         >
-          <Icon name="check-circle" size={12} color={colors.brand.found} />
-          <AppText variant="label" color={colors.brand.found}>
+          <Icon name="check-circle" size={12} color={colors.foundText} />
+          <AppText variant="label" color={colors.foundText}>
             WPI verified
           </AppText>
         </View>

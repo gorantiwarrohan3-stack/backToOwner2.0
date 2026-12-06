@@ -53,6 +53,8 @@ export function PostedStep({ status, id }: { status: ItemStatus; id?: string }) 
 
   return (
     <ScreenContainer
+      scroll
+      header={<TopBar title="Posted" />}
       footer={
         <View style={{ gap: spacing.sm }}>
           <Button
@@ -66,9 +68,10 @@ export function PostedStep({ status, id }: { status: ItemStatus; id?: string }) 
       }
     >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <TopBar title="Posted" />
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg }}>
-        <Icon name="check-circle" size={sizes.thumbMd * 0.7} color={colors.brand.found} />
+      <View
+        style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg }}
+      >
+        <Icon name="check-circle" size={sizes.thumbMd * 0.7} color={colors.foundText} />
         <AppText variant="display" style={{ textAlign: 'center' }} accessibilityRole="header">
           {copy.postedTitle}
         </AppText>

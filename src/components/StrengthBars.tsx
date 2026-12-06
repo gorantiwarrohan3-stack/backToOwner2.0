@@ -23,7 +23,7 @@ function Segments({ on }: { on: number }) {
             width: 18,
             height: 8,
             borderRadius: 3,
-            backgroundColor: i < on ? colors.brand.found : colors.border,
+            backgroundColor: i < on ? colors.foundText : colors.border,
           }}
         />
       ))}
@@ -59,7 +59,7 @@ export function StrengthBars({ strength, barsOnly }: StrengthBarsProps) {
           backgroundColor: colors.tints.found,
         }}
       >
-        <AppText variant="heading" color={colors.brand.found}>
+        <AppText variant="heading" color={colors.foundText}>
           {`${STRENGTH_LABEL[strength]} match`}
         </AppText>
       </View>

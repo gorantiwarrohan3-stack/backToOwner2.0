@@ -11,8 +11,7 @@ export interface PlaceholderScreenProps extends EmptyStateProps {
 /** Phase 0 stand-in for tab screens that get real content in later phases. */
 export function PlaceholderScreen({ topBar, children, ...empty }: PlaceholderScreenProps) {
   return (
-    <ScreenContainer scroll>
-      <TopBar {...topBar} />
+    <ScreenContainer scroll header={<TopBar {...topBar} />}>
       <EmptyState {...empty} />
       {children}
     </ScreenContainer>

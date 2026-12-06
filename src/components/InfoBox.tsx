@@ -25,7 +25,7 @@ export function InfoBox({ children, tone = 'muted', icon }: InfoBoxProps) {
       }}
     >
       {icon ? (
-        <Icon name={icon} size={16} color={ok ? colors.brand.found : colors.textMuted} />
+        <Icon name={icon} size={16} color={ok ? colors.foundText : colors.textMuted} />
       ) : null}
       <AppText variant="body" style={{ flex: 1 }}>
         {children}

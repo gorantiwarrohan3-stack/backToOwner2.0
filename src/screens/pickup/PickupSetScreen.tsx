@@ -63,6 +63,15 @@ export function PickupSetScreen() {
 
   return (
     <ScreenContainer
+      scroll
+      header={
+        <TopBar
+          title="Pickup set"
+          leftIcon="arrow-left"
+          onLeftPress={leave}
+          right={<HomeButton />}
+        />
+      }
       footer={
         <Button
           label="I got it back"
@@ -73,10 +82,9 @@ export function PickupSetScreen() {
         />
       }
     >
-      <TopBar title="Pickup set" leftIcon="arrow-left" onLeftPress={leave} right={<HomeButton />} />
       <Card style={{ gap: spacing.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Icon name="shield" size={20} color={colors.brand.safeZone} />
+          <Icon name="shield" size={20} color={colors.safeZoneText} />
           <AppText variant="title" style={{ flex: 1 }}>
             {zone.name}
           </AppText>
@@ -95,7 +103,7 @@ export function PickupSetScreen() {
             backgroundColor: colors.tints.found,
           }}
         >
-          <AppText variant="label" color={colors.brand.found}>
+          <AppText variant="label" color={colors.foundText}>
             Finder notified ✓
           </AppText>
         </View>
@@ -118,7 +126,7 @@ export function PickupSetScreen() {
         <AppText variant="label" muted>
           Show this code at the desk
         </AppText>
-        <AppText variant="code" color={colors.brand.safeZone}>
+        <AppText variant="code" color={colors.safeZoneText}>
           {pickup.code}
         </AppText>
       </View>

@@ -56,6 +56,7 @@ export function DescribeStep({ status }: { status: ItemStatus }) {
   return (
     <ScreenContainer
       scroll
+      keyboardAvoiding
       footer={
         <Button
           label="Next: where?"
@@ -63,23 +64,26 @@ export function DescribeStep({ status }: { status: ItemStatus }) {
           accessibilityLabel="Next: where?"
         />
       }
+      header={
+        <View style={{ gap: spacing.block }}>
+          <TopBar
+            title={reportCopy[status].title}
+            subtitle="2 of 3"
+            leftIcon="arrow-left"
+            onLeftPress={() => router.back()}
+            right={<HomeButton guardReportDraft />}
+          />
+          <StepBar done={2} />
+        </View>
+      }
     >
-      <TopBar
-        title={reportCopy[status].title}
-        subtitle="2 of 3"
-        leftIcon="arrow-left"
-        onLeftPress={() => router.back()}
-        right={<HomeButton guardReportDraft />}
-      />
-      <StepBar done={2} />
-
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <ItemThumb photoUri={draft.photoUri} category={draft.category} size={44} />
         <AppText variant="caption" muted style={{ flex: 1 }}>
           {hasPhoto ? 'Photo added. ' : 'No photo. '}
           <AppText
             variant="caption"
-            color={colors.brand.crimson}
+            color={colors.linkText}
             weight="Inter_700Bold"
             accessibilityRole="link"
             onPress={() => router.back()}

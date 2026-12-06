@@ -48,11 +48,17 @@ export function ReunitedScreen() {
   const title = data?.lost?.title ?? data?.found?.title ?? 'Your item';
 
   return (
-    <ScreenContainer footer={<Button label="Done" onPress={goHome} />}>
+    <ScreenContainer
+      scroll
+      keyboardAvoiding
+      footer={<Button label="Done" onPress={goHome} />}
+      header={
+        <TopBar title="Reunited" leftIcon="arrow-left" leftLabel="Home" onLeftPress={goHome} />
+      }
+    >
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <TopBar title="Reunited" leftIcon="arrow-left" leftLabel="Home" onLeftPress={goHome} />
       <View style={{ alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg }}>
-        <Icon name="award" size={sizes.thumbMd * 0.7} color={colors.brand.found} />
+        <Icon name="award" size={sizes.thumbMd * 0.7} color={colors.foundText} />
         <AppText variant="display" style={{ textAlign: 'center' }} accessibilityRole="header">
           {`${title} back with their owner`}
         </AppText>

@@ -8,8 +8,12 @@ export function MenuScreen() {
   const toast = useToast();
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
-    <ScreenContainer scroll>
-      <TopBar title="Menu" leftIcon="arrow-left" onLeftPress={leave} right={<HomeButton />} />
+    <ScreenContainer
+      scroll
+      header={
+        <TopBar title="Menu" leftIcon="arrow-left" onLeftPress={leave} right={<HomeButton />} />
+      }
+    >
       <Card>
         {ROWS.map((label) => (
           <ListRow

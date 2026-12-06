@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, useTheme } from '@/theme';
+import { fonts, spacing, useTheme } from '@/theme';
 
 type FeatherName = ComponentProps<typeof Feather>['name'];
 
@@ -22,14 +22,16 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.brand.crimson,
+        tabBarActiveTintColor: colors.linkText,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 56 + insets.bottom,
-          paddingBottom: insets.bottom,
+          // No fixed height: the bar grows with the system font scale.
+          minHeight: 56 + insets.bottom,
+          paddingTop: spacing.xs,
+          paddingBottom: insets.bottom + spacing.xs,
         },
         sceneStyle: { backgroundColor: colors.bg },
       }}

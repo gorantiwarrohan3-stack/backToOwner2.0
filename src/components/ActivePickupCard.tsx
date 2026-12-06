@@ -24,7 +24,7 @@ export function ActivePickupCard({
   const title = `Pickup at ${deskName} · ${timeLabel}`;
   return (
     <Card
-      dashedColor={colors.brand.safeZone}
+      dashedColor={colors.safeZoneText}
       tint={colors.tints.safeZone}
       style={{ gap: spacing.md }}
     >
@@ -43,10 +43,10 @@ export function ActivePickupCard({
             justifyContent: 'center',
           }}
         >
-          <Icon name="shield" size={22} color={colors.brand.safeZone} />
+          <Icon name="shield" size={22} color={colors.safeZoneText} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <AppText variant="heading" color={colors.brand.safeZone}>
+          <AppText variant="heading" color={colors.safeZoneText}>
             {title}
           </AppText>
           {passed ? (

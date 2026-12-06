@@ -1,6 +1,6 @@
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, sizes, spacing, useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
@@ -39,12 +39,17 @@ export function ConfirmSheet({
         <Pressable
           accessible={false}
           style={{
+            width: '100%',
+            maxWidth: sizes.maxContentWidth,
+            alignSelf: 'center',
             backgroundColor: colors.surface,
             borderTopLeftRadius: radius.card,
             borderTopRightRadius: radius.card,
             padding: spacing.lg,
             gap: spacing.md,
             paddingBottom: insets.bottom + spacing.lg,
+            paddingLeft: insets.left + spacing.lg,
+            paddingRight: insets.right + spacing.lg,
           }}
         >
           <AppText variant="title" accessibilityRole="header">

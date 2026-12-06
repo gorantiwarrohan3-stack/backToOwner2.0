@@ -55,8 +55,7 @@ export function ItemDetailScreen() {
   };
 
   return (
-    <ScreenContainer scroll>
-      {top}
+    <ScreenContainer scroll header={top}>
       <View style={{ alignItems: 'center' }}>
         <ItemThumb category={item.category} photoUri={item.photoUri} size={sizes.thumbMd * 2} />
       </View>

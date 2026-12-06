@@ -14,9 +14,9 @@ export interface ChoiceCardProps {
 /** Large report-choice card. Teal accent = found, amber accent = lost. */
 export function ChoiceCard({ tone, icon, title, subtitle, onPress }: ChoiceCardProps) {
   const { colors } = useTheme();
-  const accent = tone === 'found' ? colors.brand.found : colors.brand.lost;
+  const accent = tone === 'found' ? colors.foundText : colors.brand.lost;
   const tint = tone === 'found' ? colors.tints.found : colors.tints.lost;
-  const iconColor = tone === 'found' ? colors.brand.found : colors.brand.lostText;
+  const iconColor = tone === 'found' ? colors.foundText : colors.lostText;
   return (
     <Pressable
       onPress={onPress}

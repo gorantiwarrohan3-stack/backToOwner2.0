@@ -14,7 +14,7 @@ export interface ClueRowProps {
 export function ClueRow({ state, title, detail, aiRead }: ClueRowProps) {
   const { colors } = useTheme();
   const ok = state === 'ok';
-  const accent = ok ? colors.brand.found : colors.brand.lostText;
+  const accent = ok ? colors.foundText : colors.lostText;
   return (
     <View
       accessible
@@ -47,7 +47,7 @@ export function ClueRow({ state, title, detail, aiRead }: ClueRowProps) {
           <AppText variant="body" weight={fonts.bold}>{`${title} `}</AppText>
           {detail}
           {aiRead ? (
-            <AppText variant="caption" color={colors.brand.aiViolet}>
+            <AppText variant="caption" color={colors.aiText}>
               {' ✦ AI read photo'}
             </AppText>
           ) : null}

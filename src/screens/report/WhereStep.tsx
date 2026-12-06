@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { BuildingMiniMap } from '@/components/BuildingMiniMap';
 import { LocationPickerModal } from '@/components/LocationPickerModal';
 import { AppText, Button, ScreenContainer, StepBar, TopBar, HomeButton } from '@/components';
 import { getBuilding } from '@/data/repository';
 import { useDetectBuilding } from '@/hooks/useDetectBuilding';
 import { useReportDraft } from '@/store/useReportDraft';
+import { spacing } from '@/theme';
 import type { ItemStatus } from '@/types';
 import { CustodySection } from './CustodySection';
 import { LocationSection } from './LocationSection';
@@ -27,6 +29,7 @@ export function WhereStep({ status: kind }: { status: ItemStatus }) {
   return (
     <ScreenContainer
       scroll
+      keyboardAvoiding
       footer={
         <Button
           label="Review"
@@ -34,15 +37,19 @@ export function WhereStep({ status: kind }: { status: ItemStatus }) {
           onPress={() => router.push(reportPath(kind, 'review') as never)}
         />
       }
+      header={
+        <View style={{ gap: spacing.block }}>
+          <TopBar
+            title={copy.title}
+            subtitle="3 of 3"
+            leftIcon="arrow-left"
+            onLeftPress={() => router.back()}
+            right={<HomeButton guardReportDraft />}
+          />
+          <StepBar done={3} />
+        </View>
+      }
     >
-      <TopBar
-        title={copy.title}
-        subtitle="3 of 3"
-        leftIcon="arrow-left"
-        onLeftPress={() => router.back()}
-        right={<HomeButton guardReportDraft />}
-      />
-      <StepBar done={3} />
       {copy.whereHeading ? <AppText variant="display">{copy.whereHeading}</AppText> : null}
       <BuildingMiniMap
         pin={pin}

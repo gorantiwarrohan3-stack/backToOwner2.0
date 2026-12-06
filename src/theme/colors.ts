@@ -35,6 +35,15 @@ export interface Palette {
   surfaceMuted: string;
   /** Scrim behind sheets and modals. */
   scrim: string;
+  /**
+   * Text and icon colors for brand hues placed on the surface, the background or a brand tint.
+   * Each is at least 4.5:1 in its theme. Use these for text; use `brand.*` only for fills.
+   */
+  foundText: string;
+  safeZoneText: string;
+  aiText: string;
+  lostText: string;
+  linkText: string;
 }
 
 export const lightPalette: Palette = {
@@ -48,6 +57,11 @@ export const lightPalette: Palette = {
   userInk: neutrals.ink,
   surfaceMuted: '#EFEBE3',
   scrim: 'rgba(0,0,0,0.4)',
+  foundText: brand.found,
+  safeZoneText: brand.safeZone,
+  aiText: brand.aiViolet,
+  lostText: brand.lostText,
+  linkText: brand.crimson,
 };
 
 export const darkPalette: Palette = {
@@ -61,6 +75,11 @@ export const darkPalette: Palette = {
   userInk: '#F2F0EC',
   surfaceMuted: '#272B31',
   scrim: 'rgba(0,0,0,0.6)',
+  foundText: '#4DD0B4',
+  safeZoneText: '#9DB0F5',
+  aiText: '#B9A6F7',
+  lostText: brand.lost,
+  linkText: '#F2808B',
 };
 
 export interface GradientToken {

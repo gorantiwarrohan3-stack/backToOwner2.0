@@ -38,12 +38,12 @@ export function FieldRow({
         backgroundColor: colors.surface,
       }}
     >
-      {leadingIcon ? <Icon name={leadingIcon} size={18} color={colors.brand.crimson} /> : null}
+      {leadingIcon ? <Icon name={leadingIcon} size={18} color={colors.linkText} /> : null}
       <AppText variant="heading" style={{ flex: 1 }}>
         {label}
       </AppText>
       {aiTag ? (
-        <AppText variant="caption" color={colors.brand.aiViolet} weight="Inter_800ExtraBold">
+        <AppText variant="caption" color={colors.aiText} weight="Inter_800ExtraBold">
           ✦ AI
         </AppText>
       ) : null}

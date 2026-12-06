@@ -34,6 +34,12 @@ export const sizes = {
   legendPin: 22,
   /** Height of the T2-5 pickup map. */
   pickupMap: 240,
+  /** Smallest the T2-5 pickup map shrinks to in landscape. */
+  pickupMapMin: 160,
+  /** Smallest camera preview in landscape. */
+  cameraMin: 140,
+  /** Height taken by the top bar, step bar and padding above the camera in landscape. */
+  cameraChrome: 140,
 } as const;
 
 /** Breakpoints in dp (PRD section 10). */

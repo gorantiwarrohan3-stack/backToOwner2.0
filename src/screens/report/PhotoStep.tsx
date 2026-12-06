@@ -2,7 +2,8 @@ import type { CameraView } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppText,
   CameraPermissionCard,
@@ -15,10 +16,11 @@ import {
   useToast,
   HomeButton,
 } from '@/components';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useCameraAccess } from '@/hooks/useCameraAccess';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useReportDraft } from '@/store/useReportDraft';
-import { spacing, useTheme } from '@/theme';
+import { sizes, spacing, useTheme } from '@/theme';
 import type { ItemStatus } from '@/types';
 import { reportCopy, reportPath } from './reportCopy';
 
@@ -73,20 +75,26 @@ export function PhotoStep({ status }: { status: ItemStatus }) {
 
   const ready = access === 'granted';
 
-  return (
-    <ScreenContainer topInset scroll>
-      <TopBar
-        title={reportCopy[status].title}
-        subtitle="1 of 3"
-        leftIcon="arrow-left"
-        onLeftPress={() => router.back()}
-        right={<HomeButton guardReportDraft />}
-      />
-      <StepBar done={1} />
-      {access === 'checking' ? (
-        <ActivityIndicator color={colors.brand.crimson} style={{ padding: spacing.xl }} />
-      ) : null}
-      {ready ? <CameraViewfinder cameraRef={cameraRef} flashOn={flashOn} /> : null}
+  // Size the square preview to the window: width-limited in portrait, height-limited in landscape.
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { breakpoint } = useBreakpoint();
+  const landscape = width > height;
+  const columnWidth =
+    Math.min(
+      width - insets.left - insets.right,
+      breakpoint === 'wide' ? sizes.maxContentWidth : width,
+    ) -
+    spacing.screenX * 2;
+  const previewSize = landscape
+    ? Math.max(
+        sizes.cameraMin,
+        Math.min(height - insets.top - insets.bottom - sizes.cameraChrome, columnWidth * 0.55),
+      )
+    : Math.min(columnWidth, height * 0.6);
+
+  const controls = (
+    <>
       {access === 'denied' ? (
         <CameraPermissionCard onAllow={request} onGallery={pickFromGallery} />
       ) : null}
@@ -122,6 +130,45 @@ export function PhotoStep({ status }: { status: ItemStatus }) {
           </AppText>
         </Pressable>
       </View>
+    </>
+  );
+
+  const preview = ready ? (
+    <CameraViewfinder cameraRef={cameraRef} flashOn={flashOn} size={previewSize} />
+  ) : null;
+
+  return (
+    <ScreenContainer
+      topInset
+      scroll
+      header={
+        <View style={{ gap: spacing.block }}>
+          <TopBar
+            title={reportCopy[status].title}
+            subtitle="1 of 3"
+            leftIcon="arrow-left"
+            onLeftPress={() => router.back()}
+            right={<HomeButton guardReportDraft />}
+          />
+          <StepBar done={1} />
+        </View>
+      }
+    >
+      {access === 'checking' ? (
+        <ActivityIndicator color={colors.brand.crimson} style={{ padding: spacing.xl }} />
+      ) : null}
+      {landscape && preview ? (
+        // Landscape: preview beside the controls, so the shutter is never pushed below the fold.
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
+          {preview}
+          <View style={{ flex: 1, gap: spacing.block }}>{controls}</View>
+        </View>
+      ) : (
+        <>
+          {preview}
+          {controls}
+        </>
+      )}
       <ConfirmSheet
         visible={guard.visible}
         title="Discard this report?"

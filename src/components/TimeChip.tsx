@@ -12,7 +12,7 @@ export interface TimeChipProps {
 
 export function TimeChip({ label, selected, closed, onPress }: TimeChipProps) {
   const { colors } = useTheme();
-  const tone = colors.brand.safeZone;
+  const tone = colors.safeZoneText;
   return (
     <Pressable
       onPress={onPress}

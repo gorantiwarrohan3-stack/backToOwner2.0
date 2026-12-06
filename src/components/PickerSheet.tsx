@@ -1,6 +1,6 @@
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, sizes, spacing, useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 
@@ -26,21 +26,31 @@ export function PickerSheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable
-        onPress={onClose}
-        accessibilityLabel="Close"
-        style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' }}
-      >
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+        {/* The scrim is a sibling of the sheet, so the sheet's own controls stay reachable. */}
         <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
+        />
+        {/* Not accessible itself, so the title and options stay individually reachable. */}
+        <Pressable
+          accessible={false}
           style={{
+            width: '100%',
+            maxWidth: sizes.maxContentWidth,
+            alignSelf: 'center',
             maxHeight: '70%',
             backgroundColor: colors.surface,
             borderTopLeftRadius: radius.card,
             borderTopRightRadius: radius.card,
             paddingBottom: insets.bottom + spacing.md,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
           }}
         >
-          <AppText variant="title" style={{ padding: spacing.lg }}>
+          <AppText variant="title" accessibilityRole="header" style={{ padding: spacing.lg }}>
             {title}
           </AppText>
           <ScrollView>
@@ -65,7 +75,7 @@ export function PickerSheet({
             ))}
           </ScrollView>
         </Pressable>
-      </Pressable>
+      </View>
     </Modal>
   );
 }

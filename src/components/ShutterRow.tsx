@@ -40,7 +40,7 @@ function SideButton({
         justifyContent: 'center',
         backgroundColor: active ? colors.tints.crimson : colors.surface,
         borderWidth: 1,
-        borderColor: active ? colors.brand.crimson : colors.border,
+        borderColor: active ? colors.linkText : colors.border,
       }}
     >
       <Icon name={icon} size={22} />

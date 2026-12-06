@@ -14,6 +14,9 @@ const config: ExpoConfig = {
   android: {
     package: 'edu.wpi.backtoowner',
     predictiveBackGestureEnabled: false,
+    // Explicit: the window resizes for the keyboard, so Android needs no KeyboardAvoidingView
+    // behavior (screens that do set it only for iOS).
+    softwareKeyboardLayoutMode: 'resize',
     ...(hasMapsKey ? { config: { googleMaps: { apiKey: mapsKey } } } : {}),
     adaptiveIcon: {
       foregroundImage: './assets/android-icon-foreground.png',
@@ -40,7 +43,10 @@ const config: ExpoConfig = {
     ],
     [
       'expo-location',
-      { locationWhenInUsePermission: 'We use your location to fill in the building name and to estimate walking time to a pickup desk.' },
+      {
+        locationWhenInUsePermission:
+          'We use your location to fill in the building name and to estimate walking time to a pickup desk.',
+      },
     ],
   ],
 };

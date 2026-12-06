@@ -20,7 +20,7 @@ export function WarnBox({ children }: { children: string }) {
         backgroundColor: colors.tints.warning,
       }}
     >
-      <Icon name="alert-triangle" size={16} color={colors.brand.lostText} />
+      <Icon name="alert-triangle" size={16} color={colors.lostText} />
       <AppText variant="body" style={{ flex: 1 }}>
         {children}
       </AppText>

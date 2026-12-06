@@ -17,8 +17,8 @@ export function LockBar({ children }: { children: string }) {
         backgroundColor: colors.tints.lost,
       }}
     >
-      <Icon name="lock" size={14} color={colors.brand.lostText} />
-      <AppText variant="caption" color={colors.brand.lostText} style={{ flex: 1 }}>
+      <Icon name="lock" size={14} color={colors.lostText} />
+      <AppText variant="caption" color={colors.lostText} style={{ flex: 1 }}>
         {children}
       </AppText>
     </View>

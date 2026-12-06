@@ -45,13 +45,17 @@ export default function ComponentShowcase() {
   const lock = gradients.lockScreen;
 
   return (
-    <ScreenContainer scroll>
-      <TopBar
-        title="Components"
-        subtitle={`${isDark ? 'Dark' : 'Light'} · ${breakpoint} · ${Math.round(width)}dp`}
-        leftIcon="arrow-left"
-        onLeftPress={() => router.back()}
-      />
+    <ScreenContainer
+      scroll
+      header={
+        <TopBar
+          title="Components"
+          subtitle={`${isDark ? 'Dark' : 'Light'} · ${breakpoint} · ${Math.round(width)}dp`}
+          leftIcon="arrow-left"
+          onLeftPress={() => router.back()}
+        />
+      }
+    >
       <StepBar done={2} />
 
       <AppText variant="display">Display 24</AppText>
@@ -82,8 +86,8 @@ export default function ComponentShowcase() {
         <Chip label="Different color" variant="reason" selected />
       </View>
 
-      <Card dashedColor={colors.brand.aiViolet}>
-        <AppText variant="label" color={colors.brand.aiViolet}>
+      <Card dashedColor={colors.aiText}>
+        <AppText variant="label" color={colors.aiText}>
           ✦ AI suggested from your photo
         </AppText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
@@ -146,8 +150,8 @@ export default function ComponentShowcase() {
         sub="Safe Zone — owner picks up there"
         selected={radio === 'desk'}
         onPress={() => setRadio('desk')}
-        accent={colors.brand.safeZone}
-        trailing={<Icon name="shield" size={18} color={colors.brand.safeZone} />}
+        accent={colors.safeZoneText}
+        trailing={<Icon name="shield" size={18} color={colors.safeZoneText} />}
       />
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         {['4:00pm', '6:00pm'].map((t) => (

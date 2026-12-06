@@ -16,13 +16,13 @@ export function MatchBanner({ onPress }: MatchBannerProps) {
       accessibilityRole="button"
       accessibilityLabel="Possible match. Your lost AirPods, 3 clues agree. See why."
     >
-      <Card dashedColor={colors.brand.found} tint={colors.tints.found} style={{ gap: 2 }}>
-        <AppText variant="heading" color={colors.brand.found}>
+      <Card dashedColor={colors.foundText} tint={colors.tints.found} style={{ gap: 2 }}>
+        <AppText variant="heading" color={colors.foundText}>
           Possible match
         </AppText>
         <AppText variant="body">
           Your lost AirPods — 3 clues agree.{' '}
-          <AppText variant="body" weight="Inter_700Bold" color={colors.brand.found}>
+          <AppText variant="body" weight="Inter_700Bold" color={colors.foundText}>
             See why →
           </AppText>
         </AppText>

@@ -8,7 +8,7 @@ import { Icon } from './Icon';
 export function StatusTag({ status }: { status: ItemStatus }) {
   const { colors } = useTheme();
   const found = status === 'found';
-  const fg = found ? colors.brand.found : colors.brand.lostText;
+  const fg = found ? colors.foundText : colors.lostText;
   return (
     <View
       accessible

@@ -44,8 +44,7 @@ export default function ProfileScreen() {
   const desk = getSafeZone(pickup?.pickup?.safeZoneId);
 
   return (
-    <ScreenContainer scroll>
-      <TopBar title="Profile" />
+    <ScreenContainer scroll header={<TopBar title="Profile" />}>
       <ProfileHeader />
       {pickup?.pickup && desk ? (
         <ActivePickupCard

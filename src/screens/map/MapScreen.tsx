@@ -75,8 +75,7 @@ export function MapScreen() {
 
   if (!keyOk || failed) {
     return (
-      <ScreenContainer scroll>
-        <TopBar title="Map" />
+      <ScreenContainer scroll header={<TopBar title="Map" />}>
         <MapUnavailable />
       </ScreenContainer>
     );

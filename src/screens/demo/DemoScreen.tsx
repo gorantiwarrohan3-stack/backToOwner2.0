@@ -38,8 +38,17 @@ export function DemoScreen() {
   };
 
   return (
-    <ScreenContainer scroll>
-      <TopBar title="Demo tools" leftIcon="arrow-left" onLeftPress={leave} right={<HomeButton />} />
+    <ScreenContainer
+      scroll
+      header={
+        <TopBar
+          title="Demo tools"
+          leftIcon="arrow-left"
+          onLeftPress={leave}
+          right={<HomeButton />}
+        />
+      }
+    >
       <Card style={{ gap: spacing.md }}>
         <Button label="Simulate match alert" variant="outline" onPress={() => go('matchAlert')} />
         <Button label="Open Possible match" variant="outline" onPress={openPossible} />

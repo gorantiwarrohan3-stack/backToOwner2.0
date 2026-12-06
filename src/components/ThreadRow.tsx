@@ -38,7 +38,7 @@ export function ThreadRow({ itemTitle, lastMessage, timeLabel, unread, onPress }
       <Avatar />
       <View style={{ flex: 1, gap: 2 }}>
         <AppText variant="heading">Finder · WPI verified ✓</AppText>
-        <AppText variant="caption" color={colors.brand.found}>
+        <AppText variant="caption" color={colors.foundText}>
           {itemTitle}
         </AppText>
         <AppText variant="body" muted numberOfLines={2}>

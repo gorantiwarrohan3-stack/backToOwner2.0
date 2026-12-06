@@ -13,7 +13,7 @@ export function ItemTagsSection({ item }: { item: Item }) {
     <View style={{ gap: spacing.block }}>
       {tags.length > 0 ? (
         <View style={{ gap: spacing.sm }}>
-          <AppText variant="label" color={colors.brand.aiViolet}>
+          <AppText variant="label" color={colors.aiText}>
             ✦ AI suggested from the photo
           </AppText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>

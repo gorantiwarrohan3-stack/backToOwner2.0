@@ -55,11 +55,7 @@ export function TopBar({
         ) : null}
       </View>
       <View style={{ flex: 1 }}>
-        <AppText
-          variant={compactTitle ? 'heading' : 'title'}
-          accessibilityRole="header"
-          numberOfLines={2}
-        >
+        <AppText variant={compactTitle ? 'heading' : 'title'} accessibilityRole="header">
           {title}
         </AppText>
         {subtitle ? (

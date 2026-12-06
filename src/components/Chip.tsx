@@ -36,10 +36,10 @@ export function Chip({
     // AI-made tags: always dashed violet with a sparkle. Off = faded, struck, solid grey.
     text = selected ? `✦ ${label} ✓` : `✦ ${label}`;
     if (selected) {
-      borderColor = brand.aiViolet;
+      borderColor = colors.aiText;
       borderStyle = 'dashed';
       borderWidth = sizes.dashedBorder;
-      textColor = brand.aiViolet;
+      textColor = colors.aiText;
     } else {
       borderColor = colors.chipOffBorder;
       opacity = 0.4;

@@ -20,8 +20,8 @@ export function ItemCustodySection({ item }: { item: Item }) {
           style={{ gap: spacing.xs }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Icon name="shield" size={18} color={colors.brand.safeZone} />
-            <AppText variant="heading" color={colors.brand.safeZone} style={{ flex: 1 }}>
+            <Icon name="shield" size={18} color={colors.safeZoneText} />
+            <AppText variant="heading" color={colors.safeZoneText} style={{ flex: 1 }}>
               {`Handed to ${zone.name}`}
             </AppText>
           </View>

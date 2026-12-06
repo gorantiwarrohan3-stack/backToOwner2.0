@@ -38,7 +38,7 @@ export function ReviewSummaryCard({ draft, onEdit }: ReviewSummaryCardProps) {
         {zone ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
             <AppText variant="caption" muted>{`Now at: ${zone.name}`}</AppText>
-            <Icon name="shield" size={14} color={colors.brand.safeZone} />
+            <Icon name="shield" size={14} color={colors.safeZoneText} />
           </View>
         ) : null}
         {keptTags.length ? (
@@ -62,7 +62,7 @@ export function ReviewSummaryCard({ draft, onEdit }: ReviewSummaryCardProps) {
             </UserWordsBox>
             <AppText
               variant="caption"
-              color={colors.brand.crimson}
+              color={colors.linkText}
               weight="Inter_700Bold"
               accessibilityRole="link"
               accessibilityLabel="Edit your words"

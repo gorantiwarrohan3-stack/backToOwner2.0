@@ -14,7 +14,7 @@ export interface AiTagsCardProps {
 /** Dashed violet card of removable AI suggestions. Always visually distinct from the user's words. */
 export function AiTagsCard({ tags, loading, onToggle }: AiTagsCardProps) {
   const { colors } = useTheme();
-  const violet = colors.brand.aiViolet;
+  const violet = colors.aiText;
   return (
     <Card dashedColor={violet}>
       <AppText variant="label" color={violet}>
