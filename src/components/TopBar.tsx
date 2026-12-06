@@ -8,6 +8,8 @@ export interface TopBarProps {
   title: string;
   /** Small text under/next to the title, e.g. "1 of 3". */
   subtitle?: string;
+  /** Smaller title, e.g. the chat header. */
+  compactTitle?: boolean;
   leftIcon?: IconName;
   leftLabel?: string;
   onLeftPress?: () => void;
@@ -17,6 +19,7 @@ export interface TopBarProps {
 export function TopBar({
   title,
   subtitle,
+  compactTitle,
   leftIcon,
   leftLabel = 'Back',
   onLeftPress,
@@ -52,7 +55,11 @@ export function TopBar({
         ) : null}
       </View>
       <View style={{ flex: 1 }}>
-        <AppText variant="title" accessibilityRole="header" numberOfLines={2}>
+        <AppText
+          variant={compactTitle ? 'heading' : 'title'}
+          accessibilityRole="header"
+          numberOfLines={2}
+        >
           {title}
         </AppText>
         {subtitle ? (

@@ -1,4 +1,4 @@
-import type { Item, Match } from '@/types';
+import type { Item, Match, OwnerCheckOutcome } from '@/types';
 import { floorLabel } from './place';
 
 /** A match the user still has to act on (drives the Home banner and the bell dot). */
@@ -29,4 +29,31 @@ export function reportBlurb(item: Item, buildingName: string): string {
   if (!words) return `${item.title}. ${place}`;
   if (item.status === 'found') return `"${words}" ${place}`;
   return buildingName && words.includes(buildingName) ? words : `${words} ${place}`;
+}
+
+/** A flag beats text: "I don't remember" wins, then a typed answer, else blank. */
+export function ownerCheckOutcome(answer: string, dontRemember: boolean): OwnerCheckOutcome {
+  if (dontRemember) return 'dont_remember';
+  return answer.trim() ? 'answered' : 'blank';
+}
+
+/** First caption in the chat. Matches that predate the check count as answered. */
+export function ownerCheckCaption(outcome: OwnerCheckOutcome | undefined): string {
+  switch (outcome) {
+    case 'blank':
+      return "You didn't answer the owner check";
+    case 'dont_remember':
+      return "You said you don't remember";
+    default:
+      return 'You answered the owner check ✓';
+  }
+}
+
+/** The match whose pickup is set and not yet collected. With several, the earliest time wins. */
+export function activePickupMatch(matches: Match[] | undefined): Match | undefined {
+  return (matches ?? [])
+    .filter((m) => m.status === 'pickup_set' && !!m.pickup)
+    .sort(
+      (a, b) => new Date(a.pickup!.timeISO).getTime() - new Date(b.pickup!.timeISO).getTime(),
+    )[0];
 }

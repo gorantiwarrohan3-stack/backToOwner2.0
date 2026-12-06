@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform } from 'react-native';
-import { ScreenContainer, TopBar } from '@/components';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { HomeButton, ScreenContainer, TopBar } from '@/components';
 
 /** Match id from `/match/[id]` or `?id=`. */
 export function useMatchId(): string | undefined {
@@ -30,7 +30,12 @@ export function MatchScaffold({ title, children, footer, right, onBack }: MatchS
           title={title}
           leftIcon="arrow-left"
           onLeftPress={onBack ?? (() => router.back())}
-          right={right}
+          right={
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {right}
+              <HomeButton />
+            </View>
+          }
         />
         {children}
       </ScreenContainer>

@@ -40,7 +40,14 @@ export interface Repository {
   beginVerification(id: string): Promise<void>;
   /** new | verifying -> dismissed. No-op from any other status. */
   dismissMatch(id: string, reasons: string[]): Promise<void>;
-  submitOwnerCheck(matchId: string, answer: string, extraPhotoUri?: string): Promise<void>;
+  /** new | verifying -> chatting, and seeds the thread (questions first). No-op otherwise. */
+  submitOwnerCheck(
+    matchId: string,
+    answer: string,
+    extraPhotoUri?: string,
+    questions?: string[],
+    dontRemember?: boolean,
+  ): Promise<void>;
   setPickup(matchId: string, safeZoneId: string, timeISO: string): Promise<Match>;
   closeMatch(matchId: string): Promise<void>;
 
@@ -106,6 +113,11 @@ export interface SafeZoneChoice {
   zone: SafeZone;
   /** Approximate walk from the building or pin, from straight-line distance. */
   minutes: number;
+}
+
+/** Whole walking minutes to a desk: from the user's location when known, else the static value. */
+export function safeZoneWalkMinutes(zone: SafeZone, user?: Coords | null): number {
+  return user ? walkMinutes(distanceMeters(user, zone)) : zone.staticWalkMin;
 }
 
 /** All Safe Zones, nearest first, with walking minutes from the given location. */

@@ -1,5 +1,11 @@
 import type { Clue, Item } from '@/types';
-import { clueSummary, isAlertActive, reportBlurb } from './match';
+import {
+  clueSummary,
+  isAlertActive,
+  ownerCheckCaption,
+  ownerCheckOutcome,
+  reportBlurb,
+} from './match';
 
 const clue = (state: Clue['state']): Clue => ({ kind: 'item', state, title: 't', detail: 'd' });
 
@@ -67,5 +73,21 @@ describe('reportBlurb', () => {
     expect(reportBlurb(item({ floor: '1st' }), 'Gordon Library')).toBe(
       'White earbud case. Gordon Library 1st fl.',
     );
+  });
+});
+
+describe('owner check outcome and caption', () => {
+  it('classifies what was sent', () => {
+    expect(ownerCheckOutcome('a cat sticker', false)).toBe('answered');
+    expect(ownerCheckOutcome('   ', false)).toBe('blank');
+    expect(ownerCheckOutcome('', false)).toBe('blank');
+    expect(ownerCheckOutcome('', true)).toBe('dont_remember');
+    expect(ownerCheckOutcome('typed', true)).toBe('dont_remember');
+  });
+  it('has one caption per state', () => {
+    expect(ownerCheckCaption('answered')).toBe('You answered the owner check ✓');
+    expect(ownerCheckCaption('blank')).toBe("You didn't answer the owner check");
+    expect(ownerCheckCaption('dont_remember')).toBe("You said you don't remember");
+    expect(ownerCheckCaption(undefined)).toBe('You answered the owner check ✓');
   });
 });

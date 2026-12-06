@@ -12,6 +12,7 @@ import {
   StepBar,
   TopBar,
   UserWordsBox,
+  HomeButton,
 } from '@/components';
 import { repository } from '@/data/repository';
 import { useReportDraft } from '@/store/useReportDraft';
@@ -68,6 +69,7 @@ export function DescribeStep({ status }: { status: ItemStatus }) {
         subtitle="2 of 3"
         leftIcon="arrow-left"
         onLeftPress={() => router.back()}
+        right={<HomeButton guardReportDraft />}
       />
       <StepBar done={2} />
 

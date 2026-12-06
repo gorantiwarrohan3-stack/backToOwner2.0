@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/components';
+import { useDemoHydrated } from '@/store/useDemoHydrated';
 import { useSettings } from '@/store/useSettings';
 import { useTheme } from '@/theme';
 import { buildNavigationTheme } from '@/theme/navigationTheme';
@@ -35,7 +36,8 @@ export default function RootLayout() {
     hydrate();
   }, [hydrate]);
 
-  const ready = fontsLoaded && hydrated;
+  const demoReady = useDemoHydrated();
+  const ready = fontsLoaded && hydrated && demoReady;
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => undefined);
   }, [ready]);

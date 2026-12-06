@@ -11,6 +11,8 @@ export const MAP_UNAVAILABLE_COPY =
 export interface MapUnavailableProps {
   /** `compact` is the T1-4 mini map slot: copy plus tappable building chips. */
   compact?: boolean;
+  /** Just the notice card, for screens that list their own places (T2-5). */
+  bare?: boolean;
   selectedBuildingId?: string;
   onSelectBuilding?: (id: string) => void;
 }
@@ -18,6 +20,7 @@ export interface MapUnavailableProps {
 /** Friendly stand-in for any map when the key is missing or the map fails to load. */
 export function MapUnavailable({
   compact,
+  bare,
   selectedBuildingId,
   onSelectBuilding,
 }: MapUnavailableProps) {
@@ -46,6 +49,8 @@ export function MapUnavailable({
       </AppText>
     </View>
   );
+
+  if (bare) return card;
 
   if (compact) {
     return (

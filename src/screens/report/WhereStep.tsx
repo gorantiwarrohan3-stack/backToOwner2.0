@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { BuildingMiniMap } from '@/components/BuildingMiniMap';
 import { LocationPickerModal } from '@/components/LocationPickerModal';
-import { AppText, Button, ScreenContainer, StepBar, TopBar } from '@/components';
+import { AppText, Button, ScreenContainer, StepBar, TopBar, HomeButton } from '@/components';
 import { getBuilding } from '@/data/repository';
 import { useDetectBuilding } from '@/hooks/useDetectBuilding';
 import { useReportDraft } from '@/store/useReportDraft';
@@ -40,6 +40,7 @@ export function WhereStep({ status: kind }: { status: ItemStatus }) {
         subtitle="3 of 3"
         leftIcon="arrow-left"
         onLeftPress={() => router.back()}
+        right={<HomeButton guardReportDraft />}
       />
       <StepBar done={3} />
       {copy.whereHeading ? <AppText variant="display">{copy.whereHeading}</AppText> : null}

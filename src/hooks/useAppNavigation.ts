@@ -28,7 +28,10 @@ const TARGETS = {
   matchNotMine: { path: '/match/not-mine', built: true, id: 'query' },
   matchAskFinder: { path: '/match/ask-finder', built: true, id: 'query' },
   matchOwnerCheck: { path: '/match/owner-check', built: true, id: 'query' },
-  matchChat: { path: '/match/chat', built: false, pending: 'Coming in Part B', id: 'segment' },
+  matchChat: { path: '/match/chat', built: true, id: 'segment' },
+  matchPickupSpot: { path: '/match/pickup-spot', built: true, id: 'query' },
+  matchPickupSet: { path: '/match/pickup-set', built: true, id: 'query' },
+  matchReunited: { path: '/match/reunited', built: true, id: 'query' },
   item: { path: '/item', built: false, pending: 'Coming in Phase 5', id: 'segment' },
   menu: { path: '/menu', built: false, pending: 'Coming in Phase 5', id: 'none' },
 } as const satisfies Record<string, Target>;

@@ -7,7 +7,13 @@ import { MatchScaffold, useMatchId } from '@/screens/match/MatchScaffold';
 import { useClaimDraft } from '@/store/useClaimDraft';
 import { sizes, spacing, useTheme } from '@/theme';
 
-const REASONS = ['Different model', 'Different color', 'No sticker', 'Wrong place', 'Photo unclear'];
+const REASONS = [
+  'Different model',
+  'Different color',
+  'No sticker',
+  'Wrong place',
+  'Photo unclear',
+];
 
 /** T2-2c: dismiss a match, with optional reasons. */
 export default function NotMineScreen() {

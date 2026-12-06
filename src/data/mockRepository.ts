@@ -4,11 +4,11 @@ import { useItems } from '@/store/useItems';
 import { useMatches } from '@/store/useMatches';
 import { useReportDraft } from '@/store/useReportDraft';
 import type { AiTag, Category, ChatMessage, ChatThread, Item, ItemFilter } from '@/types';
-import { BUILDINGS } from './campus';
+import { ownerCheckOutcome } from '@/utils/match';
+import { generatePickupCode } from '@/utils/pickup';
+import { BUILDINGS, SAFE_ZONES } from './campus';
 import { HERO_MATCH_ID } from './seed';
 import type { Repository } from './repository';
-
-const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function delay<T>(value: T, min = 300, max = 900): Promise<T> {
   const ms = min + Math.random() * (max - min);
@@ -21,12 +21,45 @@ function nextId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${counter}`;
 }
 
-export function generatePickupCode(): string {
-  let code = '';
-  for (let i = 0; i < 4; i += 1) {
-    code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+/** "midnight", "10pm" or null (24/7) for the finder's "Desk is open till ..." line. */
+function closingWord(closesAtHour: number | null): string | null {
+  if (closesAtHour === null) return null;
+  if (closesAtHour === 24) return 'midnight';
+  return `${closesAtHour % 12 || 12}${closesAtHour < 12 || closesAtHour === 24 ? 'am' : 'pm'}`;
+}
+
+/** The seeded conversation after the owner check: finder, user, finder (PRD T2-4). */
+function finderScript(
+  matchId: string,
+  safeZoneId: string | undefined,
+): { from: ChatMessage['from']; text: string }[] {
+  if (matchId === HERO_MATCH_ID) {
+    return [
+      {
+        from: 'finder',
+        text: "Yes, that's the sticker! I gave them to the Library Service Desk.",
+      },
+      { from: 'me', text: 'Thank you!! When can I get them?' },
+      { from: 'finder', text: 'Desk is open till midnight. Pick any time 🙂' },
+    ];
   }
-  return code;
+  const zone = SAFE_ZONES.find((z) => z.id === safeZoneId);
+  const closes = zone ? closingWord(zone.closesAtHour) : null;
+  const hoursLine = !zone
+    ? 'Pick a staffed Safe Zone and a time that suits you 🙂'
+    : closes
+      ? `Desk is open till ${closes}. Pick any time 🙂`
+      : 'Desk is staffed 24/7. Pick any time 🙂';
+  return [
+    {
+      from: 'finder',
+      text: zone
+        ? `Yes, that's it! I gave it to the ${zone.name}.`
+        : "Yes, that's it! I have it with me.",
+    },
+    { from: 'me', text: 'Thank you!! When can I get it?' },
+    { from: 'finder', text: hoursLine },
+  ];
 }
 
 function buildingName(id: string | undefined): string {
@@ -78,7 +111,10 @@ useChat.subscribe(notify);
 
 export const mockRepository: Repository = {
   async listItems(filter) {
-    return delay(applyFilter(useItems.getState().items, filter), 150, 300);
+    // Read the store after the delay, so a response never describes older data than the
+    // moment it is delivered (a slow call must not resurrect items closed in the meantime).
+    await delay(null, 150, 300);
+    return applyFilter(useItems.getState().items, filter);
   },
 
   async getItem(id) {
@@ -116,23 +152,28 @@ export const mockRepository: Repository = {
     useMatches.getState().update(id, { status: 'dismissed', notMineReasons: reasons });
   },
 
-  async submitOwnerCheck(matchId) {
+  async submitOwnerCheck(matchId, answer, _extraPhotoUri, questions = [], dontRemember = false) {
     await delay(null);
     const matches = useMatches.getState();
     const match = matches.matches.find((m) => m.id === matchId);
     if (!match) return;
-    matches.update(matchId, { status: 'chatting' });
+    // Idempotent: only a new or verifying match moves on, and the thread is seeded once.
+    if (match.status !== 'new' && match.status !== 'verifying') return;
+    matches.update(matchId, {
+      status: 'chatting',
+      ownerCheck: ownerCheckOutcome(answer, dontRemember),
+    });
     const chat = useChat.getState();
-    if (!chat.messages.some((m) => m.matchId === matchId)) {
-      const at = Date.now();
-      chat.add({
-        id: nextId('msg'),
-        matchId,
-        from: 'finder',
-        text: "Yes, that's the sticker! I gave them to the Library Service Desk.",
-        at,
-      });
-    }
+    if (chat.messages.some((m) => m.matchId === matchId)) return;
+    const found = useItems.getState().items.find((i) => i.id === match.foundItemId);
+    const script: { from: ChatMessage['from']; text: string }[] = [];
+    const asked = questions.map((q) => q.trim()).filter(Boolean);
+    if (asked.length) script.push({ from: 'me', text: asked.join('\n') });
+    script.push(...finderScript(matchId, found?.safeZoneId));
+    const base = Date.now() - script.length * 1000;
+    script.forEach((line, i) => {
+      chat.add({ id: nextId('msg'), matchId, ...line, at: base + i * 1000 });
+    });
   },
 
   async setPickup(matchId, safeZoneId, timeISO) {
@@ -229,6 +270,13 @@ export const mockRepository: Repository = {
     useChat.getState().reset();
     useReportDraft.getState().reset();
     useClaimDraft.getState().reset();
+    // After the resets above, so their own writes cannot repopulate the cleared keys.
+    // Theme is stored separately and stays.
+    await Promise.all([
+      useItems.persist.clearStorage(),
+      useMatches.persist.clearStorage(),
+      useChat.persist.clearStorage(),
+    ]);
   },
 
   subscribe(listener) {

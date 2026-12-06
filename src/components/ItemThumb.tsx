@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
 import { Image } from 'react-native';
 import type { Category } from '@/types';
 import { radius, sizes, useTheme } from '@/theme';
@@ -25,11 +26,14 @@ export interface ItemThumbProps {
 export function ItemThumb({ category = 'Other', photoUri, size = sizes.thumbSm }: ItemThumbProps) {
   const { colors } = useTheme();
   const g = colors.gradients.thumb;
-  if (photoUri) {
+  // A photo whose file is gone (cleared cache after a restart) falls back to the placeholder.
+  const [broken, setBroken] = useState(false);
+  if (photoUri && !broken) {
     return (
       <Image
         source={{ uri: photoUri }}
         accessibilityIgnoresInvertColors
+        onError={() => setBroken(true)}
         style={{ width: size, height: size, borderRadius: radius.thumb }}
       />
     );

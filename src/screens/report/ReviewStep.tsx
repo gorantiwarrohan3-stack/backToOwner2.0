@@ -1,7 +1,17 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
-import { AppText, Button, Card, ScreenContainer, Switch, TopBar, useToast } from '@/components';
+import {
+  AppText,
+  Button,
+  Card,
+  Chip,
+  ScreenContainer,
+  Switch,
+  TopBar,
+  useToast,
+  HomeButton,
+} from '@/components';
 import { repository } from '@/data/repository';
 import { useReportDraft } from '@/store/useReportDraft';
 import { radius, spacing, typography, useTheme } from '@/theme';
@@ -9,6 +19,14 @@ import type { ItemStatus } from '@/types';
 import { draftToItem } from '@/utils/draft';
 import { ReviewSummaryCard } from './ReviewSummaryCard';
 import { reportCopy, reportPath } from './reportCopy';
+
+const OWNER_CHECK_EXAMPLES = [
+  'What sticker or mark is on it?',
+  'What color is the case or strap?',
+  "What's on the lock screen?",
+] as const;
+
+const OWNER_CHECK_TIP = 'Ask something the owner would know, not a serial number.';
 
 const FOUND_HINT =
   "Claimers must answer before they can chat with you. Only you see answers. Don't mention this detail in your post.";
@@ -61,7 +79,12 @@ export function ReviewStep({ status }: { status: ItemStatus }) {
       scroll
       footer={<Button label={reportCopy[status].postLabel} loading={loading} onPress={onPost} />}
     >
-      <TopBar title="Review & post" leftIcon="arrow-left" onLeftPress={() => router.back()} />
+      <TopBar
+        title="Review & post"
+        leftIcon="arrow-left"
+        onLeftPress={() => router.back()}
+        right={<HomeButton guardReportDraft />}
+      />
       <ReviewSummaryCard
         draft={{ ...draft, status }}
         onEdit={() => router.dismissTo(reportPath(status, 'describe') as never)}
@@ -98,6 +121,24 @@ export function ReviewStep({ status }: { status: ItemStatus }) {
             },
           ]}
         />
+        {found ? (
+          <>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {OWNER_CHECK_EXAMPLES.map((q) => (
+                <Chip
+                  key={q}
+                  label={q}
+                  selected={value === q}
+                  onPress={() => patch({ ownerCheckQuestion: q })}
+                  accessibilityLabel={`Use example question: ${q}`}
+                />
+              ))}
+            </View>
+            <AppText variant="caption" muted>
+              {OWNER_CHECK_TIP}
+            </AppText>
+          </>
+        ) : null}
         <AppText variant="caption" muted>
           {found ? FOUND_HINT : 'For the finder to verify.'}
         </AppText>

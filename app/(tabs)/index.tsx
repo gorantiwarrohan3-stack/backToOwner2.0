@@ -2,15 +2,25 @@ import { Feather } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EmptyState, HomeHeader, ItemRow, ReportActionBar, TopBar, useToast } from '@/components';
+import {
+  ActivePickupCard,
+  EmptyState,
+  HomeHeader,
+  ItemRow,
+  ReportActionBar,
+  TopBar,
+  useToast,
+} from '@/components';
 import { useItemList, useMatchList } from '@/data/hooks';
-import { DEMO_MATCH_ID, itemPlaceLabel } from '@/data/repository';
+import { DEMO_MATCH_ID, getSafeZone, itemPlaceLabel } from '@/data/repository';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useHomeFilters } from '@/hooks/useHomeFilters';
+import { useNow } from '@/hooks/useNow';
 import { sizes, spacing, useTheme } from '@/theme';
 import type { Item } from '@/types';
-import { isAlertActive } from '@/utils/match';
+import { activePickupMatch, isAlertActive } from '@/utils/match';
+import { pickupCardState } from '@/utils/pickup';
 import { relativeTime } from '@/utils/time';
 
 function subtitleFor(item: Item): string {
@@ -28,6 +38,7 @@ export default function HomeScreen() {
   const { data: items } = useItemList(f.filter);
   const { data: matches } = useMatchList();
   const [refreshing, setRefreshing] = useState(false);
+  const now = useNow();
 
   // The banner and bell follow the hero demo match until it is dismissed or answered.
   const heroMatch = matches?.find((m) => m.id === DEMO_MATCH_ID);
@@ -46,8 +57,21 @@ export default function HomeScreen() {
     setTimeout(() => setRefreshing(false), 700);
   }, []);
 
+  // Stays until the match is reunited, even after a restart.
+  const pickupMatch = activePickupMatch(matches);
+  const pickupDesk = getSafeZone(pickupMatch?.pickup?.safeZoneId);
+  const pickupCard =
+    pickupMatch?.pickup && pickupDesk ? (
+      <ActivePickupCard
+        deskName={pickupDesk.name}
+        {...pickupCardState(pickupMatch.pickup.timeISO, now)}
+        onShowCode={() => go('matchPickupSet', pickupMatch.id)}
+      />
+    ) : undefined;
+
   const header = (
     <HomeHeader
+      pickupCard={pickupCard}
       showBanner={!!newMatch}
       onBannerPress={openMatch}
       queryText={f.queryText}

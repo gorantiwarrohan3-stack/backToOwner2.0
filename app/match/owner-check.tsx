@@ -1,20 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
-import {
-  AppText,
-  Button,
-  Card,
-  ConfirmSheet,
-  Icon,
-  InfoBox,
-  useToast,
-} from '@/components';
+import { AppText, Button, Card, Chip, ConfirmSheet, Icon, InfoBox, useToast } from '@/components';
 import { useMatchDetail } from '@/data/hooks';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { MatchInput } from '@/screens/match/MatchInput';
 import { MatchScaffold, useMatchId } from '@/screens/match/MatchScaffold';
-import { useClaimDraft } from '@/store/useClaimDraft';
+import { repository } from '@/data/repository';
+import { claimQuestions, useClaimDraft } from '@/store/useClaimDraft';
 import { radius, sizes, spacing, useTheme } from '@/theme';
 
 /** T2-3: the finder's owner-check question, an answer and optional extra proof. */
@@ -25,9 +18,11 @@ export default function OwnerCheckScreen() {
   const id = useMatchId();
   const { data } = useMatchDetail(id);
   const answer = useClaimDraft((s) => s.answer);
+  const dontRemember = useClaimDraft((s) => s.dontRemember);
   const photo = useClaimDraft((s) => s.extraPhotoUri);
-  const { open, setAnswer, setExtraPhoto } = useClaimDraft.getState();
+  const { open, setAnswer, setExtraPhoto, toggleDontRemember } = useClaimDraft.getState();
   const [confirmEmpty, setConfirmEmpty] = useState(false);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (id) open(id);
@@ -47,18 +42,34 @@ export default function OwnerCheckScreen() {
     }
   };
 
-  const send = () => {
+  const send = async () => {
     setConfirmEmpty(false);
-    // The chat itself is Part B; the answer and photo stay in the claim draft until then.
-    go('matchChat', id);
+    if (!id || sending) return;
+    setSending(true);
+    try {
+      const draft = useClaimDraft.getState();
+      await repository.submitOwnerCheck(
+        id,
+        draft.answer,
+        draft.extraPhotoUri,
+        claimQuestions(draft),
+      );
+      draft.reset();
+      go('matchChat', id);
+    } catch {
+      toast.show("Couldn't send your answer. Try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
-  const onSend = () => (answer.trim() ? send() : setConfirmEmpty(true));
+  // Unchanged rule: a typed answer or an explicit "I don't remember" sends; blank asks first.
+  const onSend = () => (answer.trim() || dontRemember ? send() : setConfirmEmpty(true));
 
   return (
     <MatchScaffold
       title="Prove it's yours"
-      footer={<Button label="Send answer & open chat" onPress={onSend} />}
+      footer={<Button label="Send answer & open chat" onPress={onSend} loading={sending} />}
     >
       {question ? (
         <>
@@ -83,6 +94,14 @@ export default function OwnerCheckScreen() {
         placeholder="Your answer"
         accessibilityLabel="Your answer to the owner check"
       />
+      <View style={{ flexDirection: 'row' }}>
+        <Chip
+          label="I don't remember"
+          selected={dontRemember}
+          onPress={toggleDontRemember}
+          accessibilityLabel="I don't remember"
+        />
+      </View>
       <AppText variant="caption" muted>
         Your answer goes only to the finder. Wrong answers can still chat — the finder decides.
       </AppText>
@@ -129,11 +148,15 @@ export default function OwnerCheckScreen() {
             </AppText>
           </Pressable>
         )}
+        <AppText variant="caption" muted>
+          Other details you remember help too.
+        </AppText>
       </View>
 
       <ConfirmSheet
         visible={confirmEmpty}
         title="Send without an answer?"
+        message="The finder will see that you didn't answer and decide whether to continue."
         keepLabel="Add an answer"
         confirmLabel="Send anyway"
         onKeep={() => setConfirmEmpty(false)}

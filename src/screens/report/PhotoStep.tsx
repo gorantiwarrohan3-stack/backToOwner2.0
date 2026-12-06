@@ -13,6 +13,7 @@ import {
   StepBar,
   TopBar,
   useToast,
+  HomeButton,
 } from '@/components';
 import { useCameraAccess } from '@/hooks/useCameraAccess';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
@@ -79,6 +80,7 @@ export function PhotoStep({ status }: { status: ItemStatus }) {
         subtitle="1 of 3"
         leftIcon="arrow-left"
         onLeftPress={() => router.back()}
+        right={<HomeButton guardReportDraft />}
       />
       <StepBar done={1} />
       {access === 'checking' ? (

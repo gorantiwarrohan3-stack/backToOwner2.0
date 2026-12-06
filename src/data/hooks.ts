@@ -1,10 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { ChatThread, Item, ItemFilter, Match } from '@/types';
+import type { ChatMessage, ChatThread, Item, ItemFilter, Match } from '@/types';
 import { repository } from './repository';
 
 export interface Query<T> {
   data: T | undefined;
   loading: boolean;
+}
+
+/**
+ * Hands out request tickets. Only the newest ticket is current, so a slow, older response
+ * can never overwrite the result of a newer request.
+ */
+export function createLatestGate() {
+  let latest = 0;
+  return {
+    next(): () => boolean {
+      latest += 1;
+      const mine = latest;
+      return () => mine === latest;
+    },
+  };
 }
 
 /**
@@ -17,12 +32,14 @@ export function useRepoQuery<T>(fetcher: () => Promise<T>): Query<T> {
 
   useEffect(() => {
     let alive = true;
+    const gate = createLatestGate();
     const load = async () => {
+      const isCurrent = gate.next();
       try {
         const result = await fetcher();
-        if (alive) setData(result);
+        if (alive && isCurrent()) setData(result);
       } finally {
-        if (alive) setLoading(false);
+        if (alive && isCurrent()) setLoading(false);
       }
     };
     load();
@@ -81,6 +98,14 @@ export function useItem(id: string | undefined): Query<Item | undefined> {
   const fetcher = useCallback(
     () => (id ? repository.getItem(id) : Promise.resolve(undefined)),
     [id],
+  );
+  return useRepoQuery(fetcher);
+}
+
+export function useMessages(matchId: string | undefined): Query<ChatMessage[]> {
+  const fetcher = useCallback(
+    () => (matchId ? repository.listMessages(matchId) : Promise.resolve([])),
+    [matchId],
   );
   return useRepoQuery(fetcher);
 }

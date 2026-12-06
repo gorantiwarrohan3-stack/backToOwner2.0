@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { StatusFilter } from '@/hooks/useHomeFilters';
 import { spacing } from '@/theme';
@@ -14,6 +15,8 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 export const HOME_CATEGORIES: Category[] = ['Electronics', 'Keys', 'ID cards', 'Bottles'];
 
 export interface HomeHeaderProps {
+  /** Active pickup card, shown above the match banner. */
+  pickupCard?: ReactNode;
   showBanner: boolean;
   onBannerPress: () => void;
   queryText: string;
@@ -29,6 +32,7 @@ export interface HomeHeaderProps {
 export function HomeHeader(p: HomeHeaderProps) {
   return (
     <View style={{ gap: spacing.block }}>
+      {p.pickupCard}
       {p.showBanner ? <MatchBanner onPress={p.onBannerPress} /> : null}
       <SearchField value={p.queryText} onChangeText={p.onQueryChange} />
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>

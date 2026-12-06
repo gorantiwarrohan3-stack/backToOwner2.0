@@ -32,6 +32,8 @@ export const sizes = {
   miniPin: 22,
   /** Pin diameter inside the Map tab legend. */
   legendPin: 22,
+  /** Height of the T2-5 pickup map. */
+  pickupMap: 240,
 } as const;
 
 /** Breakpoints in dp (PRD section 10). */

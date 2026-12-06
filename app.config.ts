@@ -26,6 +26,7 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-font',
     'expo-splash-screen',
+    '@react-native-community/datetimepicker',
     [
       'expo-camera',
       {
@@ -39,7 +40,7 @@ const config: ExpoConfig = {
     ],
     [
       'expo-location',
-      { locationWhenInUsePermission: 'We use your location only to fill in the building name.' },
+      { locationWhenInUsePermission: 'We use your location to fill in the building name and to estimate walking time to a pickup desk.' },
     ],
   ],
 };

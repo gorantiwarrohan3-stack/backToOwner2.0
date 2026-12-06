@@ -353,6 +353,8 @@ export type SafeZone = {
   name: string;
   hours: string;
   closesAtHour: number | null;
+  /** Static walk estimate (minutes) used when the user's location is unknown. */
+  staticWalkMin: number;
   latitude: number;
   longitude: number;
 };
@@ -362,7 +364,8 @@ export const SAFE_ZONES: SafeZone[] = [
     id: 'lib-desk',
     name: 'Library Service Desk',
     hours: 'Open till 12am',
-    closesAtHour: 21,
+    closesAtHour: 24,
+    staticWalkMin: 2,
     latitude: 42.274338476826536,
     longitude: -71.80596972872065,
   },
@@ -370,7 +373,8 @@ export const SAFE_ZONES: SafeZone[] = [
     id: 'cc-info',
     name: 'Campus Center Info Desk',
     hours: 'Open till 10pm',
-    closesAtHour: 24,
+    closesAtHour: 22,
+    staticWalkMin: 5,
     latitude: 42.27489580579748,
     longitude: -71.8075360771699,
   },
@@ -379,6 +383,7 @@ export const SAFE_ZONES: SafeZone[] = [
     name: 'WPI Police HQ',
     hours: '24/7',
     closesAtHour: null,
+    staticWalkMin: 8,
     latitude: 42.273639528929834,
     longitude: -71.80475324133197,
   },

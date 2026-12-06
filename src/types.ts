@@ -44,6 +44,9 @@ export interface Clue {
   aiRead?: boolean;
 }
 
+/** What the owner sent for the owner check. Decides the chat's first caption. */
+export type OwnerCheckOutcome = 'answered' | 'blank' | 'dont_remember';
+
 export interface Match {
   id: string;
   lostItemId: string;
@@ -52,6 +55,7 @@ export interface Match {
   clues: Clue[];
   status: 'new' | 'verifying' | 'chatting' | 'pickup_set' | 'reunited' | 'dismissed';
   notMineReasons?: string[];
+  ownerCheck?: OwnerCheckOutcome;
   pickup?: { safeZoneId: string; timeISO: string; code: string };
 }
 
