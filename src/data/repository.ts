@@ -19,6 +19,10 @@ import {
 } from '@/utils/geo';
 import { BUILDINGS, DEFAULT_REGION, SAFE_ZONES, type Building, type SafeZone } from './campus';
 import { mockRepository } from './mockRepository';
+import { HERO_MATCH_ID } from './seed';
+
+/** The hero demo match behind the Home banner, the bell and the lock-screen alert. */
+export const DEMO_MATCH_ID = HERO_MATCH_ID;
 
 /**
  * The only way screens read or write data. Swap the implementation at the bottom of this
@@ -32,6 +36,9 @@ export interface Repository {
 
   listMatches(): Promise<Match[]>;
   getMatch(id: string): Promise<Match | undefined>;
+  /** new -> verifying. No-op from any other status. */
+  beginVerification(id: string): Promise<void>;
+  /** new | verifying -> dismissed. No-op from any other status. */
   dismissMatch(id: string, reasons: string[]): Promise<void>;
   submitOwnerCheck(matchId: string, answer: string, extraPhotoUri?: string): Promise<void>;
   setPickup(matchId: string, safeZoneId: string, timeISO: string): Promise<Match>;

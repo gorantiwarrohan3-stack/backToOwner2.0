@@ -1,4 +1,5 @@
 import { useChat } from '@/store/useChat';
+import { useClaimDraft } from '@/store/useClaimDraft';
 import { useItems } from '@/store/useItems';
 import { useMatches } from '@/store/useMatches';
 import { useReportDraft } from '@/store/useReportDraft';
@@ -103,7 +104,15 @@ export const mockRepository: Repository = {
     return useMatches.getState().matches.find((m) => m.id === id);
   },
 
+  async beginVerification(id) {
+    const match = useMatches.getState().matches.find((m) => m.id === id);
+    if (match?.status !== 'new') return;
+    useMatches.getState().update(id, { status: 'verifying' });
+  },
+
   async dismissMatch(id, reasons) {
+    const match = useMatches.getState().matches.find((m) => m.id === id);
+    if (match?.status !== 'new' && match?.status !== 'verifying') return;
     useMatches.getState().update(id, { status: 'dismissed', notMineReasons: reasons });
   },
 
@@ -219,6 +228,7 @@ export const mockRepository: Repository = {
     useMatches.getState().reset();
     useChat.getState().reset();
     useReportDraft.getState().reset();
+    useClaimDraft.getState().reset();
   },
 
   subscribe(listener) {

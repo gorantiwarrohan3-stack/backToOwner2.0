@@ -97,6 +97,10 @@ export const gradients = {
 /** Text color on the lock screen (clock, date, notification). */
 export const lockScreenText = neutrals.white;
 
+/** Notification card fill and dimmed text on the simulated lock screen. */
+export const lockScreenCard = 'rgba(255,255,255,0.14)';
+export const lockScreenDim = 'rgba(255,255,255,0.7)';
+
 /** Camera viewfinder backdrop and the guide / control overlay on top of it. */
 export const camera = {
   backdrop: '#000000',
@@ -132,6 +136,8 @@ export interface ThemeColors extends Palette {
   tints: typeof tints;
   gradients: typeof gradients;
   lockScreenText: string;
+  lockScreenCard: string;
+  lockScreenDim: string;
   thumbIcon: string;
   camera: typeof camera;
   chipOffBorder: string;
@@ -146,6 +152,8 @@ export function buildColors(isDark: boolean): ThemeColors {
     tints,
     gradients,
     lockScreenText,
+    lockScreenCard,
+    lockScreenDim,
     thumbIcon,
     camera,
     chipOffBorder: neutrals.chipOffBorder,

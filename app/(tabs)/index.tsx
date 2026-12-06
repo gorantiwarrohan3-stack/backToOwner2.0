@@ -4,15 +4,14 @@ import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState, HomeHeader, ItemRow, ReportActionBar, TopBar, useToast } from '@/components';
 import { useItemList, useMatchList } from '@/data/hooks';
-import { itemPlaceLabel } from '@/data/repository';
+import { DEMO_MATCH_ID, itemPlaceLabel } from '@/data/repository';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useHomeFilters } from '@/hooks/useHomeFilters';
 import { sizes, spacing, useTheme } from '@/theme';
 import type { Item } from '@/types';
+import { isAlertActive } from '@/utils/match';
 import { relativeTime } from '@/utils/time';
-
-const HERO_FOUND_ID = 'found-airpods';
 
 function subtitleFor(item: Item): string {
   const place = itemPlaceLabel(item);
@@ -30,8 +29,17 @@ export default function HomeScreen() {
   const { data: matches } = useMatchList();
   const [refreshing, setRefreshing] = useState(false);
 
-  const newMatch = matches?.find((m) => m.status === 'new');
-  const openMatch = () => go('match', newMatch?.id);
+  // The banner and bell follow the hero demo match until it is dismissed or answered.
+  const heroMatch = matches?.find((m) => m.id === DEMO_MATCH_ID);
+  const newMatch = isAlertActive(heroMatch) ? heroMatch : undefined;
+  const openMatch = () =>
+    newMatch ? go('match', newMatch.id) : toast.show('No new matches right now');
+  // A Found item with a live match opens that match's card.
+  const openItem = (item: Item) => {
+    const match = matches?.find((m) => m.foundItemId === item.id && isAlertActive(m));
+    if (match) go('match', match.id);
+    else go('item', item.id);
+  };
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -112,9 +120,7 @@ export default function HomeScreen() {
               photoUri={item.photoUri}
               subtitle={subtitleFor(item)}
               note={item.placeNote}
-              onPress={() =>
-                item.id === HERO_FOUND_ID ? go('match', newMatch?.id) : go('item', item.id)
-              }
+              onPress={() => openItem(item)}
             />
           </View>
         )}

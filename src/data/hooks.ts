@@ -52,6 +52,26 @@ export function useMatch(id: string): Query<Match | undefined> {
   return useRepoQuery(fetcher);
 }
 
+export interface MatchDetail {
+  match: Match;
+  lost?: Item;
+  found?: Item;
+}
+
+/** A match with both of its reports. `data` is undefined when the id is unknown. */
+export function useMatchDetail(id: string | undefined): Query<MatchDetail | undefined> {
+  const fetcher = useCallback(async () => {
+    const match = id ? await repository.getMatch(id) : undefined;
+    if (!match) return undefined;
+    const [lost, found] = await Promise.all([
+      repository.getItem(match.lostItemId),
+      repository.getItem(match.foundItemId),
+    ]);
+    return { match, lost, found };
+  }, [id]);
+  return useRepoQuery(fetcher);
+}
+
 export function useThreads(): Query<ChatThread[]> {
   const fetcher = useCallback(() => repository.listThreads(), []);
   return useRepoQuery(fetcher);

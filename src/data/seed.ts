@@ -117,6 +117,7 @@ export function buildSeedItems(now: number): Item[] {
       buildingId: 'gordon',
       floor: '1st',
       custody: 'with_finder',
+      ownerCheckQuestion: 'What marks are on the earbuds?',
       createdAt: now - 2 * HOUR,
     },
     // The signed-in user's own lost reports.
