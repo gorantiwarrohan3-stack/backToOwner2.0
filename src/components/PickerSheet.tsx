@@ -34,9 +34,7 @@ export function PickerSheet({
           accessibilityLabel="Close"
           style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
         />
-        {/* Not accessible itself, so the title and options stay individually reachable. */}
-        <Pressable
-          accessible={false}
+        <View
           style={{
             width: '100%',
             maxWidth: sizes.maxContentWidth,
@@ -74,7 +72,7 @@ export function PickerSheet({
               </Pressable>
             ))}
           </ScrollView>
-        </Pressable>
+        </View>
       </View>
     </Modal>
   );

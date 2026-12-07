@@ -13,7 +13,7 @@ export function LostWhenSection() {
   const isCustom = !!lostWhen && !(LOST_WHEN_CHIPS as readonly string[]).includes(lostWhen);
   return (
     <View style={{ gap: spacing.sm }}>
-      <AppText variant="label" muted>
+      <AppText variant="label" muted accessibilityRole="header">
         About when?
       </AppText>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>

@@ -75,7 +75,7 @@ export function MapUnavailable({
   return (
     <View style={{ gap: spacing.block }}>
       {card}
-      <AppText variant="label" muted>
+      <AppText variant="label" muted accessibilityRole="header">
         Campus buildings
       </AppText>
       {buildings.map((b) => (

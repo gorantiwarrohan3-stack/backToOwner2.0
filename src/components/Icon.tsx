@@ -13,5 +13,14 @@ export interface IconProps {
 /** 2px line icons (Feather). Decorative by default; label the parent touchable instead. */
 export function Icon({ name, size = 20, color }: IconProps) {
   const { colors } = useTheme();
-  return <Feather name={name} size={size} color={color ?? colors.text} />;
+  return (
+    <Feather
+      name={name}
+      size={size}
+      color={color ?? colors.text}
+      accessible={false}
+      importantForAccessibility="no"
+      accessibilityElementsHidden
+    />
+  );
 }

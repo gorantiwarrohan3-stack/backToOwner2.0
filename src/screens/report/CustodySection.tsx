@@ -27,7 +27,7 @@ export function CustodySection() {
 
   return (
     <View style={{ gap: spacing.sm }}>
-      <AppText variant="label" muted>
+      <AppText variant="label" muted accessibilityRole="header">
         Where is it now?
       </AppText>
       <RadioRow

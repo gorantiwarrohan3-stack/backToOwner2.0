@@ -139,14 +139,24 @@ function Picker({
           left: 0,
           right: 0,
           bottom: 0,
-          gap: spacing.md,
-          padding: spacing.screenX,
-          paddingBottom: insets.bottom + spacing.screenX,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
           backgroundColor: colors.surface,
         }}
       >
-        <AppText variant="body">{hint}</AppText>
-        <Button label="Use this spot" disabled={!chosenBuilding && !dropped} onPress={confirm} />
+        <View
+          style={{
+            width: '100%',
+            maxWidth: sizes.maxContentWidth,
+            alignSelf: 'center',
+            gap: spacing.md,
+            padding: spacing.screenX,
+            paddingBottom: insets.bottom + spacing.screenX,
+          }}
+        >
+          <AppText variant="body">{hint}</AppText>
+          <Button label="Use this spot" disabled={!chosenBuilding && !dropped} onPress={confirm} />
+        </View>
       </View>
     </View>
   );

@@ -265,7 +265,7 @@ export function PickupSpotScreen() {
       )}
 
       <View style={{ gap: spacing.sm }}>
-        <AppText variant="label" muted>
+        <AppText variant="label" muted accessibilityRole="header">
           Where
         </AppText>
         <View accessibilityRole="radiogroup" style={{ gap: spacing.sm }}>
@@ -282,7 +282,7 @@ export function PickupSpotScreen() {
           ))}
         </View>
 
-        <AppText variant="label" muted style={{ marginTop: spacing.sm }}>
+        <AppText variant="label" muted accessibilityRole="header" style={{ marginTop: spacing.sm }}>
           When
         </AppText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>

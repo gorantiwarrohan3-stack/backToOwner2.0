@@ -76,7 +76,13 @@ export function RadioRow({
       </Pressable>
       {/* A sibling of the radio, not a child: a touchable inside another is unreachable by screen readers. */}
       {footer ? (
-        <View style={{ paddingLeft: spacing.md * 2 + 20, paddingRight: spacing.md, paddingBottom: spacing.xs }}>
+        <View
+          style={{
+            paddingLeft: spacing.md * 2 + 20,
+            paddingRight: spacing.md,
+            paddingBottom: spacing.xs,
+          }}
+        >
           {footer}
         </View>
       ) : null}

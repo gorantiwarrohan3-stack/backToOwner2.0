@@ -107,7 +107,7 @@ export default function OwnerCheckScreen() {
       </AppText>
 
       <View style={{ gap: spacing.sm }}>
-        <AppText variant="label" muted>
+        <AppText variant="label" muted accessibilityRole="header">
           Extra proof (optional)
         </AppText>
         {photo ? (

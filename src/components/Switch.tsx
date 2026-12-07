@@ -1,5 +1,5 @@
-import { Switch as RNSwitch, View } from 'react-native';
-import { spacing, useTheme } from '@/theme';
+import { Pressable, Switch as RNSwitch, View } from 'react-native';
+import { sizes, spacing, useTheme } from '@/theme';
 import { AppText } from './AppText';
 
 export interface SwitchProps {
@@ -9,10 +9,22 @@ export interface SwitchProps {
   onValueChange: (value: boolean) => void;
 }
 
+/** The whole row is one switch: the label is part of the touch target and the screen-reader stop. */
 export function Switch({ label, hint, value, onValueChange }: SwitchProps) {
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48 }}>
+    <Pressable
+      onPress={() => onValueChange(!value)}
+      accessibilityRole="switch"
+      accessibilityLabel={hint ? `${label}. ${hint}` : label}
+      accessibilityState={{ checked: value }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        minHeight: sizes.touch,
+      }}
+    >
       <View style={{ flex: 1 }}>
         <AppText variant="heading">{label}</AppText>
         {hint ? (
@@ -21,13 +33,18 @@ export function Switch({ label, hint, value, onValueChange }: SwitchProps) {
           </AppText>
         ) : null}
       </View>
-      <RNSwitch
-        value={value}
-        onValueChange={onValueChange}
-        accessibilityLabel={label}
-        trackColor={{ false: colors.border, true: colors.brand.found }}
-        thumbColor={colors.white}
-      />
-    </View>
+      {/* Visual only: the row above handles touch and screen readers. */}
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+      >
+        <RNSwitch
+          value={value}
+          trackColor={{ false: colors.chipOffBorder, true: colors.brand.found }}
+          thumbColor={colors.white}
+        />
+      </View>
+    </Pressable>
   );
 }

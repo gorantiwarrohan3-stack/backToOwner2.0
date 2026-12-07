@@ -38,6 +38,9 @@ export default function HomeScreen() {
   const { data: items } = useItemList(f.filter);
   const { data: matches } = useMatchList();
   const [refreshing, setRefreshing] = useState(false);
+  // Same column for the list and the action bar: 560 for one column, wider for the grid.
+  const contentMaxWidth =
+    columns === 2 ? sizes.maxGridWidth : breakpoint === 'wide' ? sizes.maxContentWidth : undefined;
   const now = useNow();
 
   // The banner and bell follow the hero demo match until it is dismissed or answered.
@@ -115,7 +118,15 @@ export default function HomeScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.bg,
+        paddingTop: insets.top,
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+      }}
+    >
       <TopBar
         title="BackToOwner"
         leftIcon="menu"
@@ -157,10 +168,14 @@ export default function HomeScreen() {
           paddingVertical: spacing.block,
           width: '100%',
           alignSelf: 'center',
-          maxWidth: breakpoint === 'wide' && columns === 1 ? sizes.maxContentWidth : undefined,
+          maxWidth: contentMaxWidth,
         }}
       />
-      <ReportActionBar onFound={() => go('reportFound')} onLost={() => go('reportLost')} />
+      <ReportActionBar
+        maxWidth={contentMaxWidth}
+        onFound={() => go('reportFound')}
+        onLost={() => go('reportLost')}
+      />
     </View>
   );
 }

@@ -32,7 +32,12 @@ export function DemoScreen() {
   };
 
   const reset = async () => {
-    await repository.resetDemo();
+    try {
+      await repository.resetDemo();
+    } catch {
+      toast.show("Couldn't reset the demo data. Try again.");
+      return;
+    }
     toast.show('Demo data reset');
     goHome();
   };

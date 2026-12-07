@@ -50,7 +50,11 @@ export function WhereStep({ status: kind }: { status: ItemStatus }) {
         </View>
       }
     >
-      {copy.whereHeading ? <AppText variant="display">{copy.whereHeading}</AppText> : null}
+      {copy.whereHeading ? (
+        <AppText variant="display" accessibilityRole="header">
+          {copy.whereHeading}
+        </AppText>
+      ) : null}
       <BuildingMiniMap
         pin={pin}
         onExpand={() => setPickerOpen(true)}

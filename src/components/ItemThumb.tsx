@@ -20,10 +20,17 @@ export interface ItemThumbProps {
   category?: Category;
   photoUri?: string;
   size?: number;
+  /** Spoken description of the photo. Defaults to the category. */
+  accessibilityLabel?: string;
 }
 
 /** Photo, or a neutral gradient placeholder with a category icon. */
-export function ItemThumb({ category = 'Other', photoUri, size = sizes.thumbSm }: ItemThumbProps) {
+export function ItemThumb({
+  category = 'Other',
+  photoUri,
+  size = sizes.thumbSm,
+  accessibilityLabel,
+}: ItemThumbProps) {
   const { colors } = useTheme();
   const g = colors.gradients.thumb;
   // A photo whose file is gone (cleared cache after a restart) falls back to the placeholder.
@@ -32,6 +39,9 @@ export function ItemThumb({ category = 'Other', photoUri, size = sizes.thumbSm }
     return (
       <Image
         source={{ uri: photoUri }}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={accessibilityLabel ?? `Photo of the ${category.toLowerCase()} item`}
         accessibilityIgnoresInvertColors
         onError={() => setBroken(true)}
         style={{ width: size, height: size, borderRadius: radius.thumb }}
@@ -39,7 +49,10 @@ export function ItemThumb({ category = 'Other', photoUri, size = sizes.thumbSm }
     );
   }
   return (
+    // The placeholder only repeats the category, which the surrounding text already says.
     <LinearGradient
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
       colors={g.colors}
       start={g.start}
       end={g.end}

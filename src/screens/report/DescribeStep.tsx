@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import {
   AiTagsCard,
   AppText,
@@ -16,7 +16,7 @@ import {
 } from '@/components';
 import { repository } from '@/data/repository';
 import { useReportDraft } from '@/store/useReportDraft';
-import { typography, spacing, useTheme } from '@/theme';
+import { fonts, sizes, spacing, typography, useTheme } from '@/theme';
 import type { Category, ItemStatus } from '@/types';
 import { reportCopy, reportPath } from './reportCopy';
 
@@ -80,17 +80,23 @@ export function DescribeStep({ status }: { status: ItemStatus }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <ItemThumb photoUri={draft.photoUri} category={draft.category} size={44} />
         <AppText variant="caption" muted style={{ flex: 1 }}>
-          {hasPhoto ? 'Photo added. ' : 'No photo. '}
-          <AppText
-            variant="caption"
-            color={colors.linkText}
-            weight="Inter_700Bold"
-            accessibilityRole="link"
-            onPress={() => router.back()}
-          >
+          {hasPhoto ? 'Photo added.' : 'No photo.'}
+        </AppText>
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="link"
+          accessibilityLabel={hasPhoto ? 'Retake photo' : 'Add a photo'}
+          hitSlop={8}
+          style={{
+            minHeight: sizes.touch,
+            justifyContent: 'center',
+            paddingHorizontal: spacing.sm,
+          }}
+        >
+          <AppText variant="caption" color={colors.linkText} weight={fonts.bold}>
             {hasPhoto ? 'Retake' : 'Add one'}
           </AppText>
-        </AppText>
+        </Pressable>
       </View>
 
       {hasPhoto ? (
@@ -102,7 +108,7 @@ export function DescribeStep({ status }: { status: ItemStatus }) {
       )}
 
       <View style={{ gap: spacing.sm }}>
-        <AppText variant="label" muted>
+        <AppText variant="label" muted accessibilityRole="header">
           Category
         </AppText>
         <FieldRow
@@ -114,7 +120,7 @@ export function DescribeStep({ status }: { status: ItemStatus }) {
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <AppText variant="label" muted>
+        <AppText variant="label" muted accessibilityRole="header">
           Your words (optional)
         </AppText>
         <UserWordsBox>

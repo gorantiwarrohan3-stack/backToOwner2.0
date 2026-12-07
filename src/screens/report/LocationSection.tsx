@@ -43,7 +43,7 @@ export function LocationSection({ status }: { status: DetectStatus }) {
 
       {building ? (
         <View style={{ gap: spacing.sm }}>
-          <AppText variant="label" muted>
+          <AppText variant="label" muted accessibilityRole="header">
             Floor / area
           </AppText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>

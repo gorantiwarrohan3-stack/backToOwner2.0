@@ -1,7 +1,7 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AiTagPill, AppText, Card, Icon, ItemThumb, UserWordsBox } from '@/components';
 import { getSafeZone, itemPlaceLabel } from '@/data/repository';
-import { spacing, useTheme } from '@/theme';
+import { fonts, sizes, spacing, useTheme } from '@/theme';
 import type { ReportDraft } from '@/types';
 import { reportCopy } from './reportCopy';
 
@@ -60,17 +60,22 @@ export function ReviewSummaryCard({ draft, onEdit }: ReviewSummaryCardProps) {
             <UserWordsBox>
               <AppText variant="body">{`"${words}"`}</AppText>
             </UserWordsBox>
-            <AppText
-              variant="caption"
-              color={colors.linkText}
-              weight="Inter_700Bold"
+            <Pressable
+              onPress={onEdit}
               accessibilityRole="link"
               accessibilityLabel="Edit your words"
-              onPress={onEdit}
-              style={{ minHeight: 32, textAlignVertical: 'center' }}
+              hitSlop={8}
+              style={{
+                minHeight: sizes.touch,
+                alignSelf: 'flex-start',
+                justifyContent: 'center',
+                paddingRight: spacing.md,
+              }}
             >
-              Edit
-            </AppText>
+              <AppText variant="caption" color={colors.linkText} weight={fonts.bold}>
+                Edit
+              </AppText>
+            </Pressable>
           </View>
         ) : null}
       </View>

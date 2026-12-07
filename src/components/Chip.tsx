@@ -28,12 +28,11 @@ export function Chip({
   let borderWidth = 1;
   let background = colors.surface;
   let textColor = colors.text;
-  let opacity = 1;
   let strike = false;
   let text = label;
 
   if (variant === 'ai') {
-    // AI-made tags: always dashed violet with a sparkle. Off = faded, struck, solid grey.
+    // AI-made tags: always dashed violet with a sparkle. Off = struck through, solid grey border, muted text (full opacity keeps it readable).
     text = selected ? `✦ ${label} ✓` : `✦ ${label}`;
     if (selected) {
       borderColor = colors.aiText;
@@ -42,7 +41,6 @@ export function Chip({
       textColor = colors.aiText;
     } else {
       borderColor = colors.chipOffBorder;
-      opacity = 0.4;
       strike = true;
       textColor = colors.textMuted;
     }
@@ -70,7 +68,6 @@ export function Chip({
         backgroundColor: background,
         justifyContent: 'center',
         alignSelf: 'flex-start',
-        opacity,
       }}
     >
       <AppText

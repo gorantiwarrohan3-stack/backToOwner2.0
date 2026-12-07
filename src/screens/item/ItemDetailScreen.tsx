@@ -49,7 +49,12 @@ export function ItemDetailScreen() {
     else toast.show('No match to show yet');
   };
   const close = async () => {
-    await repository.closeItem(item.id);
+    try {
+      await repository.closeItem(item.id);
+    } catch {
+      toast.show("Couldn't close the post. Try again.");
+      return;
+    }
     toast.show('Post closed');
     leave();
   };

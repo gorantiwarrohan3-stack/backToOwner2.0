@@ -1,4 +1,4 @@
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, sizes, spacing, useTheme } from '@/theme';
 import { AppText } from './AppText';
@@ -30,14 +30,15 @@ export function ConfirmSheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onKeep}>
-      <Pressable
-        onPress={onKeep}
-        accessibilityLabel={keepLabel}
-        accessibilityRole="button"
-        style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' }}
-      >
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+        {/* The scrim is a sibling of the sheet, so the sheet's own controls stay reachable. */}
         <Pressable
-          accessible={false}
+          onPress={onKeep}
+          accessibilityLabel={keepLabel}
+          accessibilityRole="button"
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
+        />
+        <View
           style={{
             width: '100%',
             maxWidth: sizes.maxContentWidth,
@@ -64,8 +65,8 @@ export function ConfirmSheet({
             <Button label={keepLabel} variant="outline" onPress={onKeep} />
             <Button label={confirmLabel} onPress={onConfirm} />
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

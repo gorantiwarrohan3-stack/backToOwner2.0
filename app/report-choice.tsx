@@ -17,7 +17,7 @@ export default function ReportChoiceScreen() {
         />
       }
     >
-      <AppText variant="display" style={{ paddingTop: spacing.lg }}>
+      <AppText variant="display" accessibilityRole="header" style={{ paddingTop: spacing.lg }}>
         What happened?
       </AppText>
       <ChoiceCard

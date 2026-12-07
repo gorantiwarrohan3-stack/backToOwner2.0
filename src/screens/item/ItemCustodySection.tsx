@@ -10,7 +10,7 @@ export function ItemCustodySection({ item }: { item: Item }) {
   const zone = item.custody === 'safe_zone' ? getSafeZone(item.safeZoneId) : undefined;
   return (
     <Card style={{ gap: spacing.xs }}>
-      <AppText variant="label" muted>
+      <AppText variant="label" muted accessibilityRole="header">
         Where is it now
       </AppText>
       {zone ? (

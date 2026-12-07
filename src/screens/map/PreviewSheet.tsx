@@ -1,7 +1,8 @@
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
-import { radius, spacing, useTheme } from '@/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { radius, sizes, spacing, useTheme } from '@/theme';
 
 export interface PreviewSheetProps {
   /** Content for the open pin, or null when closed. */
@@ -13,7 +14,10 @@ export interface PreviewSheetProps {
 /** Collapsible preview card above the map. Closes on drag-down or when `open` is false. */
 export function PreviewSheet({ open, onClose, children }: PreviewSheetProps) {
   const { colors } = useTheme();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // Centered column of at most 560, and clear of landscape cutouts.
+  const sideMargin = Math.max(insets.left, insets.right, (width - sizes.maxContentWidth) / 2);
   const ref = useRef<BottomSheet>(null);
 
   useEffect(() => {
@@ -28,6 +32,7 @@ export function PreviewSheet({ open, onClose, children }: PreviewSheetProps) {
       enableDynamicSizing
       maxDynamicContentSize={height * 0.6}
       enablePanDownToClose
+      style={{ marginHorizontal: sideMargin }}
       onClose={onClose}
       backgroundStyle={{
         backgroundColor: colors.surface,

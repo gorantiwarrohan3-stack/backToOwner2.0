@@ -21,6 +21,8 @@ export const sizes = {
   /** Minimum touch target (dp). */
   touch: 48,
   maxContentWidth: 560,
+  /** Cap for the two-column Home grid on very wide screens. */
+  maxGridWidth: 1120,
   buttonVPad: 14,
   iconStroke: 2,
   thumbSm: 52,

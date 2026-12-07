@@ -17,6 +17,9 @@ export interface PinMarkerProps {
   label?: string;
 }
 
+/** Width of the ink outline around the lost pin's ring. */
+const HALO = 2;
+
 const KIND_NAME: Record<PinKind, string> = {
   found: 'Found',
   lost: 'Lost',
@@ -53,15 +56,26 @@ export function PinMarker({ kind, count, highlighted, size = 34, label }: PinMar
       </View>
     );
   } else if (kind === 'lost') {
+    // Amber alone is only about 1.8:1 on the light map, so an ink halo wraps the ring (3:1 or more).
     body = (
       <View
         style={{
-          ...circle,
-          borderWidth: Math.max(3, size * 0.15),
-          borderColor: brand.lost,
-          backgroundColor: colors.surface,
+          width: size + HALO * 2,
+          height: size + HALO * 2,
+          borderRadius: size / 2 + HALO,
+          borderWidth: HALO,
+          borderColor: colors.ink,
         }}
-      />
+      >
+        <View
+          style={{
+            ...circle,
+            borderWidth: Math.max(3, size * 0.15),
+            borderColor: brand.lost,
+            backgroundColor: colors.surface,
+          }}
+        />
+      </View>
     );
   } else if (kind === 'safezone') {
     body = (
