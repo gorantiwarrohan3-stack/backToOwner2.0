@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/components';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useDemoHydrated } from '@/store/useDemoHydrated';
 import { useSettings } from '@/store/useSettings';
 import { useTheme } from '@/theme';
@@ -31,6 +32,7 @@ export default function RootLayout() {
   const hydrated = useSettings((s) => s.hydrated);
   const hydrate = useSettings((s) => s.hydrate);
   const { colors, isDark } = useTheme();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     hydrate();
@@ -51,7 +53,11 @@ export default function RootLayout() {
           <ToastProvider>
             <StatusBar style={isDark ? 'light' : 'dark'} />
             <Stack
-              screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+              screenOptions={{
+                headerShown: false,
+                animation: reduceMotion ? 'none' : 'default',
+                contentStyle: { backgroundColor: colors.bg },
+              }}
             >
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="report-choice" options={{ presentation: 'modal' }} />
@@ -60,7 +66,7 @@ export default function RootLayout() {
               <Stack.Screen name="item" options={{ presentation: 'card' }} />
               <Stack.Screen name="menu" />
               <Stack.Screen name="demo" />
-              <Stack.Screen name="dev-components" />
+              {__DEV__ ? <Stack.Screen name="dev-components" /> : null}
             </Stack>
           </ToastProvider>
         </ThemeProvider>

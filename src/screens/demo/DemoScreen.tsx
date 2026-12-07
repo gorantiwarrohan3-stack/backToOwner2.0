@@ -67,11 +67,13 @@ export function DemoScreen() {
           onValueChange={(show) => setHideAiMistakes(!show)}
         />
       </Card>
-      <Button
-        label="Component showcase (dev)"
-        variant="outline"
-        onPress={() => router.push('/dev-components')}
-      />
+      {__DEV__ ? (
+        <Button
+          label="Component showcase (dev)"
+          variant="outline"
+          onPress={() => router.push('/dev-components')}
+        />
+      ) : null}
       <AppText variant="caption" muted>
         Reset keeps your theme choice.
       </AppText>

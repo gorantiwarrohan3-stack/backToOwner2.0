@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import {
@@ -31,7 +31,7 @@ import {
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { gradients, spacing, useTheme } from '@/theme';
 
-/** Dev-only showcase of every shared component. Unlinked before Phase 7. */
+/** Dev-only showcase of every shared component. Hidden in release builds. */
 export default function ComponentShowcase() {
   const { colors, isDark } = useTheme();
   const { breakpoint, width } = useBreakpoint();
@@ -43,6 +43,10 @@ export default function ComponentShowcase() {
   const [sw, setSw] = useState(true);
 
   const lock = gradients.lockScreen;
+
+  if (!__DEV__) {
+    return <Redirect href="/" />;
+  }
 
   return (
     <ScreenContainer

@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE, type LatLng } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DEFAULT_REGION, buildingName, listBuildings } from '@/data/repository';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { getMapStyle, sizes, spacing, useTheme } from '@/theme';
 import { hasMapsKey } from '@/utils/mapsKey';
 import { AppText } from './AppText';
@@ -24,9 +25,10 @@ export interface LocationPickerModalProps {
 /** Full-screen map: tap a building, or tap anywhere to drop (and drag) a pin. */
 export function LocationPickerModal(props: LocationPickerModalProps) {
   const { visible, buildingId, pin, showsUserLocation, onClose } = props;
+  const reduceMotion = useReducedMotion();
   if (!visible || !hasMapsKey()) return null;
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <Modal visible animationType={reduceMotion ? 'none' : 'slide'} onRequestClose={onClose}>
       <Picker
         buildingId={buildingId}
         pin={pin}

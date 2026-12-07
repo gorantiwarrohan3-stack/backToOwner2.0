@@ -1,7 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { Marker } from 'react-native-maps';
 import { useTheme } from '@/theme';
-import { PinMarker, type PinKind } from './PinMarker';
+import { PinMarker, pinLabel, type PinKind } from './PinMarker';
 
 export interface MapMarkerProps {
   /** Passed back to `onPressId`; keeps the callback stable so memo works. */
@@ -61,7 +61,7 @@ function MapMarkerBase({
       anchor={ANCHOR[side]}
       tracksViewChanges={tracks}
       onPress={() => onPressId?.(id)}
-      accessibilityLabel={label}
+      accessibilityLabel={pinLabel(kind, label, count)}
     >
       <PinMarker kind={kind} count={count} highlighted={highlighted} size={size} label={label} />
     </Marker>

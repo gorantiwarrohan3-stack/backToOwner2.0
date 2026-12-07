@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import { DEFAULT_REGION, listBuildings } from '@/data/repository';
 import { useMapReady } from '@/hooks/useMapReady';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { getMapStyle, radius, sizes, spacing, useTheme } from '@/theme';
 import { hasMapsKey } from '@/utils/mapsKey';
 import { Icon } from './Icon';
@@ -37,6 +38,7 @@ export function BuildingMiniMap({
   const { colors, isDark } = useTheme();
   const keyOk = hasMapsKey();
   const { ready, failed, onMapReady } = useMapReady(keyOk);
+  const reduceMotion = useReducedMotion();
   const mapRef = useRef<MapView>(null);
   const buildings = listBuildings();
 
@@ -50,10 +52,11 @@ export function BuildingMiniMap({
 
   useEffect(() => {
     const b = buildings.find((x) => x.id === selectedBuildingId);
-    if (ready && b) mapRef.current?.animateCamera({ center: b }, { duration: 300 });
+    if (ready && b)
+      mapRef.current?.animateCamera({ center: b }, { duration: reduceMotion ? 0 : 300 });
     // buildings is a constant list
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedBuildingId, ready]);
+  }, [selectedBuildingId, ready, reduceMotion]);
 
   if (!keyOk || failed) {
     return (

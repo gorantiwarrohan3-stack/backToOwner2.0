@@ -20,6 +20,7 @@ import {
 import { useMatchDetail } from '@/data/hooks';
 import { getSafeZone, listSafeZones, repository, safeZoneWalkMinutes } from '@/data/repository';
 import { hrefFor } from '@/hooks/useAppNavigation';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useMapReady } from '@/hooks/useMapReady';
 import { useUserLocation } from '@/hooks/useUserLocation';
 import { useMatchId } from '@/screens/match/MatchScaffold';
@@ -58,6 +59,7 @@ export function PickupSpotScreen() {
   const keyOk = hasMapsKey();
   const { ready, failed, onMapReady } = useMapReady(keyOk);
   const loc = useUserLocation();
+  const reduceMotion = useReducedMotion();
   const mapRef = useRef<MapView>(null);
   const zones = useMemo(() => listSafeZones(), []);
   const [now] = useState(() => new Date());
@@ -115,8 +117,11 @@ export function PickupSpotScreen() {
     const z = zoneRef.current;
     if (!ready || !z) return;
     const points: Coords[] = user ? [user, z] : [z];
-    mapRef.current?.fitToCoordinates(points, { edgePadding: FIT_PADDING, animated: true });
-  }, [ready, user]);
+    mapRef.current?.fitToCoordinates(points, {
+      edgePadding: FIT_PADDING,
+      animated: !reduceMotion,
+    });
+  }, [ready, user, reduceMotion]);
 
   const chosenAt = (): Date | undefined => {
     if (!choice) return undefined;
@@ -135,7 +140,7 @@ export function PickupSpotScreen() {
         latitudeDelta: ZONE_DELTA,
         longitudeDelta: ZONE_DELTA,
       },
-      400,
+      reduceMotion ? 0 : 400,
     );
     // Switching desks re-checks the time: keep it if still open, else the first open chip.
     const at = chosenAt();

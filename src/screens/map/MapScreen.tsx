@@ -20,6 +20,7 @@ import {
   listSafeZones,
 } from '@/data/repository';
 import { useMapFilters } from '@/hooks/useMapFilters';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useMapReady } from '@/hooks/useMapReady';
 import { useUserLocation } from '@/hooks/useUserLocation';
 import { spacing, useTheme } from '@/theme';
@@ -47,6 +48,7 @@ export function MapScreen() {
   const { data: items } = useItemList();
   const f = useMapFilters();
   const loc = useUserLocation();
+  const reduceMotion = useReducedMotion();
   const mapRef = useRef<MapView>(null);
   const [selection, setSelection] = useState<Selection>(null);
   const [noteDismissed, setNoteDismissed] = useState(false);
@@ -68,7 +70,7 @@ export function MapScreen() {
       pos
         ? { ...pos, latitudeDelta: RECENTER_DELTA, longitudeDelta: RECENTER_DELTA }
         : DEFAULT_REGION,
-      400,
+      reduceMotion ? 0 : 400,
     );
     if (!pos && granted) toast.show("Couldn't find your location");
   };

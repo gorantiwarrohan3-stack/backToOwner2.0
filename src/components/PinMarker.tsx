@@ -28,6 +28,11 @@ const KIND_NAME: Record<PinKind, string> = {
   drop: 'Dropped',
 };
 
+/** Spoken name of a pin: place, kind and how many items are grouped there. Never coordinates. */
+export function pinLabel(kind: PinKind, label?: string, count?: number): string {
+  return `${label ? `${label}, ` : ''}${KIND_NAME[kind]} pin${count && count > 1 ? `, ${count} items` : ''}`;
+}
+
 /** Shapes differ so pins read in grayscale: filled teardrop + check, hollow ring, shield. */
 export function PinMarker({ kind, count, highlighted, size = 34, label }: PinMarkerProps) {
   const { colors } = useTheme();
@@ -132,7 +137,7 @@ export function PinMarker({ kind, count, highlighted, size = 34, label }: PinMar
   return (
     <View
       accessible
-      accessibilityLabel={`${label ? `${label}, ` : ''}${KIND_NAME[kind]} pin${count && count > 1 ? `, ${count} items` : ''}`}
+      accessibilityLabel={pinLabel(kind, label, count)}
       style={{ transform: [{ scale }], padding: 10 }}
       testID={`pin-${kind}-${name}`}
     >

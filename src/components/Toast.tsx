@@ -7,9 +7,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, sizes, spacing, useTheme } from '@/theme';
 import { AppText } from './AppText';
 
 interface ToastApi {
@@ -31,6 +31,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((text: string) => {
     if (timer.current) clearTimeout(timer.current);
     setMessage(text);
+    // The live region alone is Android-only and often misses a view that mounts with its text.
+    AccessibilityInfo.announceForAccessibility(text);
     timer.current = setTimeout(() => setMessage(null), 2500);
   }, []);
   const api = useMemo(() => ({ show }), [show]);
@@ -46,8 +48,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             position: 'absolute',
             left: spacing.screenX,
             right: spacing.screenX,
-            bottom: insets.bottom + 72,
+            // Clear a sticky footer (button + padding) or the tab bar, not only the latter.
+            bottom: insets.bottom + sizes.touch + spacing.xl + spacing.md,
             alignItems: 'center',
+            maxWidth: sizes.maxContentWidth,
+            alignSelf: 'center',
           }}
         >
           <View

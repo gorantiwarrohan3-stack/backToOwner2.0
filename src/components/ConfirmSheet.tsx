@@ -1,5 +1,6 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { radius, sizes, spacing, useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -28,8 +29,14 @@ export function ConfirmSheet({
 }: ConfirmSheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onKeep}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduceMotion ? 'none' : 'slide'}
+      onRequestClose={onKeep}
+    >
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         {/* The scrim is a sibling of the sheet, so the sheet's own controls stay reachable. */}
         <Pressable

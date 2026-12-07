@@ -1,4 +1,5 @@
 import type { ExpoConfig } from 'expo/config';
+import { brand } from './src/theme/brand';
 
 const mapsKey = process.env.GOOGLE_MAPS_API_KEY?.trim();
 const hasMapsKey = !!mapsKey && mapsKey !== 'your_key_here';
@@ -22,13 +23,22 @@ const config: ExpoConfig = {
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
+      backgroundColor: brand.crimson,
     },
   },
   extra: { hasMapsKey },
   plugins: [
     'expo-router',
     'expo-font',
-    'expo-splash-screen',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: brand.crimson,
+        image: './assets/splash-icon.png',
+        imageWidth: 200,
+        resizeMode: 'contain',
+      },
+    ],
     '@react-native-community/datetimepicker',
     [
       'expo-camera',

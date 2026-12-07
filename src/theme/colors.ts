@@ -1,14 +1,8 @@
-/** All colors live here. No hex values anywhere else in the codebase. */
+/** All colors live here. No hex values anywhere else in the codebase. Brand fills: `./brand.js`. */
 
-export const brand = {
-  crimson: '#AC2B37',
-  crimsonInk: '#7E1F28',
-  found: '#146C5E',
-  lost: '#F2A93B',
-  lostText: '#8A5E10',
-  safeZone: '#3550A0',
-  aiViolet: '#6A4BC4',
-} as const;
+import { brand } from './brand';
+
+export { brand };
 
 /** Neutrals shared by both themes. */
 export const neutrals = {

@@ -1,5 +1,6 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { radius, sizes, spacing, useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
@@ -24,8 +25,14 @@ export function PickerSheet({
 }: PickerSheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduceMotion ? 'none' : 'slide'}
+      onRequestClose={onClose}
+    >
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         {/* The scrim is a sibling of the sheet, so the sheet's own controls stay reachable. */}
         <Pressable
