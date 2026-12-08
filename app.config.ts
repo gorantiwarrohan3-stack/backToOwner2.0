@@ -28,6 +28,15 @@ const config: ExpoConfig = {
   },
   extra: { hasMapsKey, eas: { projectId: "63301e00-92e7-4654-9f92-e53b7864266c" }, },
   plugins: [
+    [
+      'expo-build-properties',
+      {
+        android: {
+          enableProguardInReleaseBuilds: false,
+          enableShrinkResourcesInReleaseBuilds: false,
+        },
+      },
+    ],
     'expo-router',
     'expo-font',
     [

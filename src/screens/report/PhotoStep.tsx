@@ -28,7 +28,7 @@ export function PhotoStep({ status }: { status: ItemStatus }) {
   const guard = useDiscardGuard();
   const { colors } = useTheme();
   const toast = useToast();
-  const { access, request } = useCameraAccess();
+  const { access, request, reportMountError } = useCameraAccess();
   const cameraRef = useRef<CameraView>(null);
   const [flashOn, setFlashOn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -134,7 +134,12 @@ export function PhotoStep({ status }: { status: ItemStatus }) {
   );
 
   const preview = ready ? (
-    <CameraViewfinder cameraRef={cameraRef} flashOn={flashOn} size={previewSize} />
+    <CameraViewfinder
+      cameraRef={cameraRef}
+      flashOn={flashOn}
+      size={previewSize}
+      onMountError={reportMountError}
+    />
   ) : null;
 
   return (

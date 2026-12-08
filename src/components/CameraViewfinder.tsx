@@ -8,10 +8,17 @@ export interface CameraViewfinderProps {
   flashOn: boolean;
   /** Side of the square preview in dp. The caller sizes it to the window and orientation. */
   size: number;
+  /** Fired when the native camera fails to mount (no hardware / driver error). */
+  onMountError?: () => void;
 }
 
 /** Square live preview with a dashed guide inset 15%. */
-export function CameraViewfinder({ cameraRef, flashOn, size }: CameraViewfinderProps) {
+export function CameraViewfinder({
+  cameraRef,
+  flashOn,
+  size,
+  onMountError,
+}: CameraViewfinderProps) {
   const { colors } = useTheme();
   return (
     <View
@@ -29,6 +36,7 @@ export function CameraViewfinder({ cameraRef, flashOn, size }: CameraViewfinderP
         style={{ flex: 1 }}
         facing="back"
         flash={flashOn ? 'on' : 'off'}
+        onMountError={() => onMountError?.()}
         accessibilityLabel="Camera viewfinder"
       />
       <View
